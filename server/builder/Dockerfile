@@ -6,7 +6,7 @@ FROM alpine:3.20
 # 下载——目标服务器直连 GitHub 超时。font-noto-cjk 提供 Noto Serif/Sans CJK SC。
 # 版本断言失败会让构建直接挂掉，避免悄悄换 typst 版本。
 RUN printf '@edge https://dl-cdn.alpinelinux.org/alpine/edge/main\n@edge https://dl-cdn.alpinelinux.org/alpine/edge/community\n' >> /etc/apk/repositories \
-    && apk add --no-cache typst@edge font-noto-cjk python3 tzdata \
+    && apk add --no-cache typst@edge font-noto-cjk python3 tzdata git \
     && typst --version | grep -q '^typst 0\.15\.1 ' \
     && mkdir -p /opt/fonts
 
