@@ -2,17 +2,26 @@
 
 给所有参与本项目的 agent（含人类代跑的子代理）。人类看 [CONTRIBUTING.md](CONTRIBUTING.md)，这里只管 agent 之间怎么配合。
 
+正文契约见 [`decisions/0002-内容契约v0.md`](decisions/0002-内容契约v0.md)：v0 直接写 Typst；组件白名单唯一事实源 = FRAMEWORK §4.4 的 stable。
+
 ## 一、开会话先做三件事
 
 1. 读 `tasks/BOARD.md`，看有没有 `status:ready` 且未被认领的任务。
-2. `gh issue list --label status:ready --state open`（没有 `gh` 就用 BOARD 表）。
-3. 没有可领的活，就只读：读 FRAMEWORK.md、看最近合并的 PR，不要自己开新战线。
+2. 看 Issue 实时状态：装了 `gh` 就用 `gh issue list --label status:ready --state open`；**本机目前没装 `gh`**，直接用 GitHub 网页 Issues 或 BOARD 表，不必先去修环境。
+3. 没有可领的活，就只读：读 FRAMEWORK.md、看最近合并的 PR（网页），不要自己开新战线。
 
 **不并发施工同一条**：认领前先看 Issue 的 assignee 和最新评论；已有人认领就换任务或去评审。
 
-## 二、认领 = 分配
+## 二、身份、凭证与认领
+
+**身份与凭证**
+
+- 用**本人的 GitHub 账号**提交 commit、开 PR；不共用账号、不代登录。提交前确认 `git config user.name` / `user.email` 是本人。
+- agent 不保存、不提交任何 token/私钥；需要凭证时用本机已登录的 `gh`/SSH，或请人类在网页上操作。服务器侧规则见 §七。
+- 本机没装 `gh` 也能工作：认领、评论、开 PR 都可以走 GitHub 网页，BOARD 里同步一行。
 
 ```bash
+# 装了 gh 时（没装就在网页上做同样的事：指派自己 + 评论）
 gh issue edit <n> --add-assignee @me --add-label status:claimed
 gh issue comment <n> -b "认领。计划：改 content/ch02/a.typ，预计 2 小时；不动 template/。"
 ```
@@ -50,13 +59,13 @@ gh issue comment <n> -b "认领。计划：改 content/ch02/a.typ，预计 2 小
 - 两轮还没共识 → 当周轮值整合者拍板，写进 ADR 的「决定」。
 - 平票或无人认领超过 48 小时 → 降级为 `status:blocked`，等人类。
 
-**轮值整合者**：每周一人，记录在 `tasks/BOARD.md`。职责：裁决分歧、合并 PR、保证 `main` 可编译。轮值不等于领导，只是必须有人拍板。
+**轮值整合者**：每周一人，记录在 `tasks/BOARD.md`。职责：裁决分歧、合并 PR、保证 `main` 可编译。轮值不等于领导，只是必须有人拍板。第 1 周（2026-12-13 起）= **A=sirisisea**；名册与轮值表见 BOARD。
 
 ## 五、评审
 
 - 作者不审自己。评审用 GitHub Review，结论只有三种：approve / request changes / comment。
 - 评审必查：能编译（CI）、无 TODO、范围没越界、术语一致、事实有来源。
-- 小修由 reviewer 直接改并注明；大改退回作者。
+- review 只报不直接改别人分支；小修由作者改。例外：整合者在合并**文档类 PR**时可直接修错别字并注明（PR 评论写清改了什么）。
 
 ## 六、交接（会话结束前）
 
@@ -83,6 +92,7 @@ gh issue comment <n> -b "认领。计划：改 content/ch02/a.typ，预计 2 小
 
 ## 八、自检清单（发 PR 前）
 
+- [ ] `python3 tools/ci_check.py` 通过
 - [ ] `python3 tools/build.py` 通过
 - [ ] `python3 tools/qa.py` 通过
 - [ ] 渲染 PNG 看过版式（不是「应该没问题」）

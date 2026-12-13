@@ -1,17 +1,29 @@
 # 构建产物
 output/
 server/out/
+content/build/
 
-# 本地二进制与虚拟环境（用 tools/install.sh 获取）
+# 本地二进制与虚拟环境
+# vendor/ 不提交：typst 单文件二进制约 54 MB，且分平台/版本；
+# 首次使用跑 tools/install.sh，CI 和服务器各自下载同版本（v0.15.1）。
 vendor/
 .venv/
 __pycache__/
 *.pyc
 
-# 服务器私钥
+# 服务器私钥与环境变量（.env.example 要入库，别加通配）
 server/ssh/
+server/.env
+
+# 来源抓取缓存（可重抓，不入库）
+sources/cache/
 
 # 系统垃圾
 .DS_Store
 Thumbs.db
 *.log
+
+# 临时文件与编辑器配置
+*.tmp
+.idea/
+.vscode/

@@ -1,48 +1,84 @@
 name: ci
 
+# 只读权限：CI 不写仓库、不建 release、不发 PR 评论。
+permissions:
+  contents: read
+
 on:
   pull_request:
   push:
     branches: [main]
 
+# 同一分支有新推送时取消旧运行，避免排队烧分钟数。
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # job 名必须叫 build：仓库分支保护按这个名字要求检查通过。
   build:
+    name: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1" # 保证 Python 以 UTF-8 读写中文路径与正文
     steps:
-      - uses: actions/checkout@v4
+      - name: 检出仓库（含 LFS）
+        uses: actions/checkout@v4
+        with:
+          lfs: true
 
-      - name: 安装 Typst（版本必须与 vendor/typst 一致）
-        run: |
-          curl -fsSL -o /tmp/typst.tar.xz \
-            https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz
-          tar -xJf /tmp/typst.tar.xz -C /tmp
-          sudo install -m755 /tmp/typst-x86_64-unknown-linux-musl/typst /usr/local/bin/typst
-          typst --version
+      - name: 安装 Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
-      - name: 安装中文字体
+      # ---- 字体与 typst 二进制都不进 git（vendor/ 被 ignore），用缓存省下载 ----
+      - name: 缓存霞鶩文楷字体
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/fonts
+          key: fonts-lxgw-${{ runner.os }}-${{ hashFiles('tools/install.sh') }}
+          restore-keys: |
+            fonts-lxgw-${{ runner.os }}-
+
+      - name: 缓存 typst 二进制
+        uses: actions/cache@v4
+        with:
+          path: vendor/typst
+          key: typst-0.15.1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/install.sh') }}
+          restore-keys: |
+            typst-0.15.1-${{ runner.os }}-${{ runner.arch }}-
+
+      # ---- 中文字体：Noto CJK 走 apt；霞鶩文楷由 tools/install.sh 下载到用户字体目录 ----
+      - name: 安装 Noto CJK 字体
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq fonts-noto-cjk
-          # CI 里用标准版霞鹜文楷；本机装的是 GB 屏幕版，排版宽度会有极小差异，
-          # 不影响编译。缺 GB 版时 Typst 会回退并打一条 warning，属预期。
-          mkdir -p ~/.fonts
-          curl -fsSL -o ~/.fonts/LXGWWenKai-Regular.ttf \
-            https://raw.githubusercontent.com/lxgw/LxgwWenKai/v1.530/fonts/TTF/LXGWWenKai-Regular.ttf
-          fc-cache -f >/dev/null
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-noto-cjk-extra
+          fc-cache -f
 
-      - name: 构建全部正文
-        run: python3 tools/build.py
+      - name: 准备 typst 与霞鶩文楷
+        run: bash tools/install.sh
 
-      - name: 内容检查
-        run: python3 tools/qa.py
+      - name: 仓库不变量检查
+        run: python3 tools/ci_check.py
 
-      - name: 上传预览 PDF
+      # M1（第一篇正文）之前 content/ 里没有正文：--allow-empty 让空内容放行并打印醒目提示。
+      # M1 起必须去掉 --allow-empty，让空内容直接失败。
+      - name: 构建 PDF/PNG
+        run: python3 tools/build.py --allow-empty
+
+      - name: 内容质量检查
+        run: python3 tools/qa.py --allow-empty
+
+      # 构建/QA 失败时也上传已有产物，方便看是哪一页出的问题。
+      - name: 上传产物（PDF 与 PNG）
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: preview-pdf
-          path: output/*.pdf
-          if-no-files-found: warn
+          name: build-output
+          path: |
+            output/**/*.pdf
+            output/**/*.png
+          if-no-files-found: ignore
+          retention-days: 14

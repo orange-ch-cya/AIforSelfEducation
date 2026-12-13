@@ -1,42 +1,54 @@
 # 任务板
 
-> GitHub Issue 是事实源，本表是索引。认领后在这里和 Issue 两边都更新。
+> GitHub Issue 是事实源，本表是索引。GitHub 仓库建好前（T01），本表就是唯一事实源；认领后两边都更新。
 
-当前阶段：**M0 打通**（模板样张 + 转换器 + 服务器上线），先跑通一人一章的闭环。
+当前阶段：**M0 打通** —— ① 4 页真实章节 ② `md2typ` 实验转换器 ③ 服务器构建出预览（定义见 [FRAMEWORK.md](../FRAMEWORK.md) §10）。
+
+## 名册
+
+| 代号 | 名字 | GitHub | 备注 |
+|---|---|---|---|
+| A | sirisisea | @orange-ch-cya | 第 1 周轮值整合者 |
+| B | 小黑 | TODO（B 补 handle） | 贡献者 |
+| C | 橙子姐姐 | TODO（C 补 handle） | 贡献者 |
 
 ## 轮值整合者
 
 | 周次 | 整合者 | 责任 |
 |---|---|---|
-| 第 1 周 | 待定 | 裁决分歧、合并 PR、`main` 永远可编译 |
+| 第 1 周（2026-12-13 起） | A=sirisisea | 裁决分歧、合并 PR、保证 `main` 可编译 |
 
-轮值方式：三人按字母序轮换，每周一换人，写进这里。
+轮值方式：A→B→C 顺序轮换，每周一换人；实际值以本表为准，与 AGENTS.md §四 一致。
 
-## 就绪任务
+## 任务
 
-| ID | 任务 | 角色 | 写入范围 | 依赖 | 状态 | 认领 |
+状态词：`ready` 可领 / `claimed` 已认领 / `partial` 半成品 / `blocked` 依赖未完成 / `done` 已验证合并。**依赖未完成必须标 `blocked`，不能标 `ready`。**
+
+| ID | 任务 | 角色 | 写入范围 | 依赖 | 状态 | 负责人 |
 |---|---|---|---|---|---|---|
-| T01 | 建 GitHub 私有仓库、邀请三人、开分支保护 | 运维 | 无（外部） | — | ready | — |
-| T02 | 服务器部署构建/预览栈，跑通自动编译 | 运维 | `server/` | T01 | ready | — |
+| T01 | 建 GitHub 私有仓库 `orange-ch-cya/AIforSelfEducation`、邀请三人、开分支保护 | 运维 | 无（外部） | — | claimed（未开始，仓库未建） | A=sirisisea |
+| T02 | 服务器部署构建/预览栈，跑通自动编译 | 运维 | `server/` | T01 | blocked | — |
 | T03 | 模板样张定稿：修标题压线，补 4 页样张 | 设计 | `template/` `content/_smoke.typ` | — | ready | — |
-| T04 | `tools/build.py` + `tools/qa.py` 跑通 | 工具 | `tools/` | — | done | — |
+| T04 | `tools/build.py` + `tools/qa.py` + `tools/ci_check.py` | 工具 | `tools/` | — | partial：build/ci_check 可用，qa 覆盖结构/引用登记/术语等 8 项；§7 的引用正确性、版式溢出、页数偏差未实现 | — |
 | T05 | 来源登记格式 `sources/registry.jsonl` + 抓取脚本 | Scout | `sources/` `tools/fetch_src.py` | — | ready | — |
-| T06 | 第 1 章大纲 + 断言表（G2 闸门，需人类批准） | 架构 | `blueprint/ch01.md` | T05 | ready | — |
+| T06 | 第 1 章大纲 + 断言表（G2 闸门，需人类批准） | 架构 | `blueprint/ch01.md` | T05 | blocked | — |
 | T07 | `tools/md2typ` 转换器（实验分支，不阻塞写作） | 工具 | `tools/md2typ.py` | — | ready | — |
-| T08 | 角色卡外置：把 `registry.typ` 的 6 个角色抽成可配置 | 设计 | `template/registry.typ` `template/characters/` | T03 | ready | — |
+| T08 | 角色卡外置：把 `registry.typ` 的 6 个角色抽成可配置 | 设计 | `template/registry.typ` `template/characters/` | T03 | blocked | — |
 | T09 | 术语表首版（20 个词） | 内容 | `content/术语表.typ` | T06 | blocked | — |
+| T11 | 协作脊柱演练 | 演练 | 无（不改正式文件） | T01、T02 | blocked | lead（主代理） |
+
+**T11 验收**：两名贡献者在不同机器上并行改互不重叠的文件 → 各自开 PR → CI 通过 → 互相 review → 当周整合者合并 → 服务器预览出现最新提交。演练可用临时分支和临时文件，结束后清理。
 
 ## 已完成
 
 | ID | 任务 | 产出 | 验收 |
 |---|---|---|---|
-| T00 | 模板移植到本机字体并验证编译 | `template/textbook-theme.typ`、`output/smoke.pdf` | 992×1403 PNG 人工看过，无缺字 |
-| T04 | 构建与检查脚本 | `tools/build.py`、`tools/qa.py` | 本机跑通，1 篇编译 0.2s |
+| T00 | 模板移植到本机字体并验证编译 | `template/textbook-theme.typ`、`output/smoke.pdf` | 992×1403 PNG 人工看过，无缺字；本机 0 warning 编译 |
 | T10 | 协作基建 | `README` `CONTRIBUTING` `AGENTS` `server/` `.github/` | 文档与脚本落地；GitHub/服务器尚未实机验证 |
 
 ## 规则
 
-- 认领：Issue 上加 `status:claimed` + assignee，本表「认领」列填名字。
-- 超过 48 小时无进展：服务器巡检把 Issue 标 `status:stale`，任何人可回收。
-- 阻塞：依赖没完成就标 `blocked`，写清等谁。
-- 不在这里建新任务：先在 Issue 里建，再回来登记一行。
+- 认领：Issue 上加 `status:claimed` + assignee，本表「负责人」列填名字；没装 `gh` 就在网页上做（见 AGENTS.md §一）。
+- 超过 48 小时无进展：当周整合者在 Issue 标 `status:stale` 或评论提醒，任何人可回收。服务器只读（deploy key 不能写），不要指望服务器改 Issue/BOARD。
+- 阻塞：依赖没完成就标 `blocked`，写清等谁；依赖完成后才改 `ready`。
+- 不在这里建新任务：先在 Issue 里建，再回来登记一行；GitHub 仓库建好前，先在本表加行并在会话里说明。

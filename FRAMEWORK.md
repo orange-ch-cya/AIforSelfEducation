@@ -1,7 +1,7 @@
 # AI-learn 生产框架（设计稿 v0.1）
 
-> 状态：**设计稿 v0.1**。模板已在本机编译通过（`output/smoke.pdf`，人工看过版式），协作层已落地（见 README / CONTRIBUTING / AGENTS / server）。
-> 与本文有出入时，以 `decisions/` 下的 ADR 为准。当前 ADR 0001：v0 阶段正文**直接写 Typst**，第 4.3 节的 Markdown 中间层推迟到 `md2typ` 做出来之后再启用。
+> 状态：**设计稿 v0.1**。模板已在本机 0 warning 编译通过（`output/smoke.pdf`，PNG 人工看过版式）；协作层文档已落地（README / CONTRIBUTING / AGENTS / server），但 GitHub 仓库、CI、服务器部署尚未实机验证——见 §13「当前实现状态」。
+> 与本文有出入时，以 `decisions/` 下的 ADR 为准。ADR 0001：v0 阶段正文**直接写 Typst**。ADR 0002（内容契约 v0）：Markdown 中间层冻结到 `md2typ` 实验；组件白名单唯一事实源 = §4.4。
 
 ---
 
@@ -39,7 +39,9 @@
 
 ---
 
-## 3. 目录骨架
+## 3. 目录骨架（目标态）
+
+下表是目标目录；当前实际实现见 §13，未落地部分不要当成已有能力。
 
 ```
 AI-learn/
@@ -50,30 +52,34 @@ AI-learn/
 │  └─ claims.md              # 断言表：每节要讲的关键事实 + 来源 id
 ├─ sources/
 │  ├─ registry.jsonl         # 来源登记（一行一个）
-│  └─ cache/                 # 正文快照（大文件，gitignore）
+│  └─ snapshots/             # 正文快照（大文件，gitignore）
 ├─ content/
-│  └─ chNN.md                # 中间层 Markdown，唯一事实源
+│  └─ chNN.typ               # 章节正文（v0 直接写 Typst，一章一文件）
 ├─ review/
 │  └─ chNN.review.json       # 机器审校结果
 ├─ template/
 │  ├─ textbook-theme.typ     # 从 AI-Xue 移植（MIT），已换 Linux 字体
 │  └─ registry.typ           # 角色卡/符号表（需参数化）
 ├─ tools/
+│  ├─ build.py               # 编译 content/**/*.typ → output/
 │  ├─ ingest.py              # 抓取 + 快照 + 登记
 │  ├─ md2typ.py              # 中间层 → Typst
-│  ├─ qa.py                  # 编译 + 版式 + 引用检查
+│  ├─ qa.py                  # 占位词/套版/绝对路径检查（雏形）
 │  └─ review.py              # 机器审校
 ├─ assets/
 │  └─ figures/               # 图表源码（matplotlib .py）与产物
+├─ decisions/                # ADR：为什么这样决定（合并即生效）
+├─ server/                   # 常驻构建/预览服务（Docker Compose，未部署）
+├─ .github/                  # CI 配置（未在 GitHub 上跑过）
 ├─ output/                   # 生成物（PDF/PNG），gitignore
-└─ tasks/                    # 任务卡；或直接用 DSH team task 板
+└─ tasks/                    # 任务板 BOARD.md；会话内用 DSH team task
 ```
 
 ---
 
 ## 4. 核心契约
 
-### 4.1 project.yaml
+### 4.1 project.yaml（尚未创建）
 
 ```yaml
 direction: "大模型推理优化"      # 学习方向，一句话
@@ -87,15 +93,21 @@ schema_version: 1
 ### 4.2 来源登记 `sources/registry.jsonl`
 
 ```json
-{"id":"src-0007","url":"https://arxiv.org/abs/xxxx","title":"...","kind":"paper|repo|doc|wiki|book","license":"arXiv-perpetual","fetched_at":"2026-12-13T15:00:00Z","sha256":"...","summary":"三句话摘要","trust":"high|medium|low"}
+{"id":"src-0001","title":"来源标题","url":"https://...","fetched_at":"2026-12-13","sha256":"<快照文件哈希>","kind":"repo|paper|doc|news|book|video|other","snapshot":"snapshots/src-0001.md","used_in":["content/ch01.typ"]}
 ```
 
 规则：
+- 字段以 `sources/README.md` 为唯一事实源，本节不另立字段；许可信息写在来源说明/快照里，registry 暂无 `license` 字段。
+- 实际登记在用 `snapshot`（快照相对路径），`sources/README.md` 的字段表还没列出它，补表归 T05。
 - `id` 只增不改；同一 URL 重抓生成新快照并更新 `fetched_at`，旧 id 作废时标 `retired`。
-- `trust: low` 的来源只能用于"背景"，不能支撑定量断言。
+- 低可信来源（个人博客等）只能用于"背景"，不能支撑定量断言。
 - 未登记的来源不允许出现在正文引用里。
 
-### 4.3 中间层 Markdown 协议
+### 4.3 中间层 Markdown 协议（v0 冻结）
+
+> 状态：v0 **冻结**（ADR 0001/0002）。正文直接写 Typst，本节只作为 `tools/md2typ` 实验的输入协议，不阻塞写作、不作为 PR 门槛；启用须先开新 ADR。
+>
+> 本节的稳定级与 §4.4 是同一份分类，**组件白名单以 §4.4 为准**。
 
 正文是普通 Markdown，外加**块标记**声明栏目类型。转换器只认这些标记。
 
@@ -154,14 +166,14 @@ $ C_"attn" = O(L^2 d) $
 
 ### 4.4 模板 API 清单
 
-来自 `textbook-theme.typ`（1464 行）的导出组件，按稳定级划分：
+来自 `textbook-theme.typ`（1467 行）的导出组件，按稳定级划分。**本节是组件白名单的唯一事实源**；README / CONTRIBUTING / AGENTS 只引用，不再复制清单：
 
 - **stable**（内容 PR 可用，签名冻结）：`renjiao-book` `p` `sub-heading` `chapter-opener` `sec-title` `section-intro-panel` `outline-box` `example-box` `side-note` `science-walk` `lab-header` `lab-sub` `practice-sub` `tf-q` `mc-q` `renjiao-table` `blend-figure` `photo-figure`
 - **experimental**（可改，改动需公告）：`theorem-box` `dialogue-strip` `discussion-box` `info-card` `half-split` `spread-block` `figure-aside` `flow-diagram` `hero-spread` `method-review-box` `rounded-section-panel` `section-lead`
 - **书籍级**（排版 PR 专用，内容 PR 禁用）：`book-cover` `inner-title-page` `copyright-page` `renjiao-toc-banner` `toc-chapter` `toc-front-row`
 - **内部**（不对外暴露）：`accent-*` `col-badge` `pg-at` `toc-dots` `smart-image`
 
-规则：内容 PR 只能调用 stable；experimental 用之前先在 issue 里确认；书籍级与内部函数只有排版负责人能动。
+规则：内容 PR 只能调用 stable；experimental 用之前先在 issue 里确认，并同步更新本节的稳定级；书籍级与内部函数只有排版负责人能动。
 
 ### 4.5 任务卡格式
 
@@ -171,18 +183,19 @@ $ C_"attn" = O(L^2 d) $
 id: W-CH03
 role: writer
 subject: "写第 3 章：推理时的算力账"
-scope_write: [content/ch03.md]
+scope_write: [content/ch03.typ]
 scope_read: [project.yaml, blueprint/syllabus.md, blueprint/claims.md, sources/registry.jsonl]
 accept:
-  - "tools/qa.py content/ch03.md 零 ERROR"
-  - "review/ch03.review.json 结果 pass"
+  - "python3 tools/build.py 通过（本章 PDF 生成）"
+  - "python3 tools/qa.py 零 ERROR"
+  - "review/ch03.review.json 结果 pass（review.py 未实现前由人审在 PR 里签注）"
   - "本章无引用断言 = 0"
 forbidden: [template/, blueprint/, content/ 下其他章, assets/fonts]
 ```
 
 `blocked_by` 规则：writer 依赖该章 claims 已批准；reviewer 依赖 writer 的 content 完成。
 
-### 4.6 审校报告 `review/chNN.review.json`
+### 4.6 审校报告 `review/chNN.review.json`（目标格式，review.py 尚未实现）
 
 ```json
 {"chapter":3,"verdict":"pass|fail","checks":{
@@ -204,7 +217,7 @@ forbidden: [template/, blueprint/, content/ 下其他章, assets/fonts]
 |---|---|---|---|
 | Scout 采集 | project.yaml | registry 增量 + 摘要 | content/ |
 | Architect 大纲 | registry | syllabus.md + claims.md | content/ |
-| Writer 写作 | syllabus + claims + registry | content/chNN.md | 其他章、模板 |
+| Writer 写作 | syllabus + claims + registry | content/chNN.typ | 其他章、模板 |
 | Reviewer 审校 | content + registry（**不看 writer 过程**） | review JSON | content/（只报不改） |
 | Editor 组装 | 全部 content | PDF + QA 报告 | 正文语义 |
 
@@ -217,9 +230,9 @@ forbidden: [template/, blueprint/, content/ 下其他章, assets/fonts]
 | 闸门 | 通过条件 | 谁放行 |
 |---|---|---|
 | G0 立项 | project.yaml 写完、方向一句话可复述 | 人 |
-| G1 源清单 | ≥ 15 条登记，许可与时间齐全，人抽查 3 条能打开 | 人（5 分钟） |
+| G1 源清单 | ≥ 15 条登记，URL/抓取时间齐全，许可写在快照或来源说明里，人抽查 3 条能打开 | 人（5 分钟） |
 | G2 大纲 | 章节树 + 每节目标 + 断言表，人认可教学顺序 | 人 |
-| G3 成稿 | 全部章节 qa.py 零 ERROR、review pass | CI 自动 |
+| G3 成稿 | 全部章节 qa.py 零 ERROR（CI 自动）；review 尚未自动化，由人审补 | CI + 人 |
 | G4 发布 | 人通读一遍、签署 signoff | 人（唯一发布权） |
 
 **没有 G2 不许开写**。这是防结构漂移的主要手段。
@@ -228,37 +241,40 @@ forbidden: [template/, blueprint/, content/ 下其他章, assets/fonts]
 
 ## 7. 质量硬指标
 
+以下为验收目标；当前 `tools/qa.py` 覆盖正文存在/构建产物页数/占位词/章首结构/引用登记/术语一致性/绝对路径/正文长度（见 §9），引用正确性抽检、版式溢出、页数偏差、例题自测仍靠人审。
+
 - 正文事实句无引用数 = 0
 - 引用回源抽检 ≥ 20%，错引率 ≤ 2%，超过整章退回
 - 术语表命中率 100%（术语表单独文件，改动需 review）
 - 每节至少 1 个例题或自测
 - 实际页数与大纲预估偏差 ≤ ±15%
-- 每章必须能通过 `tools/qa.py` 编译 + 版式检查（无溢出、无缺图）
+- 每章必须能通过 `tools/build.py` 编译、`tools/qa.py` 零 ERROR；版式溢出与缺图检查目标进 qa，当前靠人审
 
 ---
 
 ## 8. 分布式协作规则（形态 A：各自本地跑 agent）
 
-- 每人 clone 仓库，本地跑 agent；只提交 `content/*.md`、`sources/registry.jsonl` 增量、`assets/figures/*.py`。
-- `output/`、`sources/cache/` 不入库；CI 统一构建，把预览 PDF 作为 artifact 贴回 PR。
+- 每人 clone 仓库，本地跑 agent；只提交 `content/**/*.typ`、`sources/registry.jsonl` 增量、`assets/figures/*.py`。
+- `output/`、`sources/snapshots/` 不入库；CI 统一构建，把预览 PDF 作为 artifact 贴回 PR。
 - **一章一文件**；同一时刻一个文件只有一个 owner。
-- **全局文件单人独占**：术语表、project.yaml、template/ 由 integrator 负责，别人只能提 issue。
+- **全局文件单人独占**：术语表、project.yaml、template/ 由当周整合者指定 owner 独占，别人只能提 issue。
 - 并行上限 8 章（对应 8 个 agent 并发），再多就加 integrator 而不是加 writer。
 - 合并口只有一个：integrator 负责合 PR、跑全量 QA、打版本号。
 
 ---
 
-## 9. 工具链（待实现）
+## 9. 工具链（实际状态）
 
-| 命令 | 作用 | 输入 → 输出 |
+| 命令 | 作用 | 状态 |
 |---|---|---|
-| `python tools/ingest.py --url U --kind paper` | 抓取、快照、登记 | URL → registry 行 + cache 文件 |
-| `python tools/md2typ.py content/ch03.md` | 中间层转 Typst | md → content/build/ch03.typ |
-| `python tools/qa.py content/ch03.md` | 编译 + 引用 + 版式检查 | md → 退出码 + JSON |
-| `python tools/review.py content/ch03.md` | 机器审校 | md + registry → review JSON |
-| `python build.py` | 全量构建 | content → output/*.pdf |
+| `python3 tools/ci_check.py` | 仓库不变量：必需文件、registry JSON/sha256、禁用路径、正文 import 路径 | 已可用 |
+| `python3 tools/build.py` | 递归编译 `content/**/*.typ` → `output/*.pdf` | 已可用 |
+| `python3 tools/qa.py` | 8 项内容检查：正文存在/产物页数/占位词/章首结构/引用登记/术语/绝对路径/正文长度 | 已可用（§7 的引用正确性、版式溢出、页数偏差未实现） |
+| `python3 tools/ingest.py --url U --kind paper` | 抓取、快照、登记 | 未实现 |
+| `python3 tools/md2typ.py content/ch03.md` | 中间层转 Typst | 未实现（实验） |
+| `python3 tools/review.py content/ch03.typ` | 机器审校 | 未实现 |
 
-依赖：typst 二进制（已下载在 `vendor/typst`，v0.15.1）、Python 3.10+、matplotlib（图表）。
+依赖：typst 二进制（由 `tools/install.sh` 获取到 `vendor/typst`，v0.15.1）、Python 3.10+、matplotlib（图表，未用上）。
 
 ---
 
@@ -266,10 +282,19 @@ forbidden: [template/, blueprint/, content/ 下其他章, assets/fonts]
 
 | 阶段 | 内容 | 验收物 |
 |---|---|---|
-| M0 | 模板出样张、md2typ 打通 3 个组件 | 4 页 PDF |
-| M1 | 协议补到 12 个组件、qa.py 可用 | 一章完整章节 |
+| M0 | 打通最小闭环（三步）：① 4 页真实章节 ② `md2typ` 实验转换器（不阻塞写作）③ 服务器构建出预览 | 真实章节 PDF + 可访问的预览地址 |
+| M1 | 一章完整章节：G1 源清单、G2 大纲放行后成稿，`qa.py` 零 ERROR | 一章 PDF + 人审记录 |
 | M2 | 4 个 agent 并行 4 章、模板冻结 | 40 页小册 |
-| M3 | 多仓库 PR 流、CI、发布脚本 | 可对外分发的书 |
+| M3 | 发布流程：打 tag、人审 signoff、对外分发 | 可对外分发的书 |
+
+**G0–G4 与 M0–M3 的对应**
+
+| 闸门 | 对应里程碑 | 说明 |
+|---|---|---|
+| G0 立项 | M0 入口 | `project.yaml` 与方向先过 G0 |
+| G1 源清单 / G2 大纲 | M0 样张 / M1 入口 | M0 的 4 页真实章节也只写已登记来源、只写已放行的大纲；G2 未放行不写正文 |
+| G3 成稿 | M2 出口 | 全部章节 `qa.py` 零 ERROR、review 人审通过才进入 M3 |
+| G4 发布 | M3 出口 | 人审 signoff 是唯一发布闸门 |
 
 ---
 
@@ -287,17 +312,46 @@ forbidden: [template/, blueprint/, content/ 下其他章, assets/fonts]
 ## 12. 启动协议（给新会话的 kickoff 模板）
 
 > 你在 `/home/orange/AI-learn` 下工作。先读 `FRAMEWORK.md`。
-> 本轮任务：M0 —— 用 `template/textbook-theme.typ` 出一份 4 页样张，并写 `tools/md2typ.py` 支持 `:::opener` `:::section` `:::example` `:::aside` 四个块。
-> 写入范围：`content/` `tools/` `output/`。禁止改 `template/`、`FRAMEWORK.md`。
+> 本轮任务：M0（定义见 §10）—— 用 `template/textbook-theme.typ` 出一份 4 页**真实章节**样张，写 `tools/md2typ.py` 支持 `:::opener` `:::section` `:::example` `:::aside` 四个块（实验，不阻塞写作），服务器预览按 T02 走。
+> 写入范围：`content/` `tools/` `output/`。禁止改 `template/`、`FRAMEWORK.md`、`decisions/`（模板类任务另开任务卡，如 T03）。
 > 验收：`vendor/typst compile` 出 PDF，中文字形正常、公式不塌、页面无溢出。
 > 完成后回报：改了什么文件、编译输出路径、未验证项。
 
 ---
 
-## 附录 A：已知风险（实现前必须确认）
+## 13. 当前实现状态（2026-12-13）
 
-1. 模板 1464 行里混着 AI学 专属内容（封面文案、角色卡、版权页），换教材会露出别人的书名——参数化还是原样包一层，未定。
-2. 模板字体已改为本机字体（Noto Serif/Sans CJK、霞鹜文楷），但**从未编译验证**。
-3. `registry.typ` 的 6 个拟人角色是 AI学 专属，其他教材没有对应内容；角色系统需要外置成可配置。
-4. 中间层块标记的嵌套规则尚未充分设计，复杂版式（双栏、图旁栏）可能表达不了。
+截至 2026-12-13，能用「已做 / 未验证 / 未做」三栏说清，不夸大：
+
+**已做**
+
+- 本地 git 仓库已建（初始提交 `9ff269f`）。
+- `template/textbook-theme.typ`（1467 行）在本机 **0 warning** 编译通过，中文字形正常；字体（Noto Serif/Sans CJK SC、标准版霞鹜文楷）已装好，`tools/install.sh` 可复现。
+- `tools/build.py` 可用（递归编译 `content/**/*.typ`）；`tools/qa.py` 已实现 8 项内容检查；`tools/ci_check.py` 可用（仓库不变量）。§7 的引用正确性抽检、版式溢出、页数偏差仍未自动检查。
+- 协作层文档（README / CONTRIBUTING / AGENTS / BOARD / decisions 0001–0002）已写成，但 GitHub 上还没跑过。
+- `server/builder/poll.py` 已用本地假仓库跑通「拉取→构建→写状态」，服务器文档已写。
+
+**未验证**
+
+- CI 一次没跑过：`.github/workflows/ci.yml` 只在本地看过，GitHub Actions 上的 typst 安装、字体与缓存行为未知。
+- 服务器部署未实机验证：轮询间隔、deploy key、容器构建都只按文档设计；预览页没人访问过。
+- 并发协作（多分支、多 PR、review、轮值整合）尚未演练——T11「协作脊柱演练」负责验证。
+
+**未做**
+
+- GitHub 私有仓库 `orange-ch-cya/AIforSelfEducation` 已于 2026-12-13 创建并推送 `main`；分支保护、B/C 邀请、Issue/PR/CODEOWNERS 流程尚未启用（见 `docs/repo-setup.md`）。
+- `tools/md2typ.py`、`tools/ingest.py`、`tools/review.py`、引用检查脚本都还未写。
+- `content/` 下没有真实章节（只有 `_smoke.typ` 模板样例），`project.yaml`、`blueprint/`、术语表、角色卡外置（T08）均未开始。
+- G0–G4 闸门全部未过：无立项确认、无源清单、无大纲、无成稿、无发布。
+
+因此当前阶段是 **M0 进行中**：M0 定义见 §10，任务与依赖见 `tasks/BOARD.md`。
+
+---
+
+## 附录 A：已知风险与现状（2026-12-13）
+
+1. 模板 1467 行里混着 AI学 专属内容（封面文案、角色卡、版权页），换教材会露出别人的书名——角色卡外置归 T08，其余参数化方案未定。
+2. 字体已装好，模板在本机 **0 warning 编译**（`output/smoke.pdf`，PNG 人工看过）；CI/服务器环境尚未跑过编译（未验证）。
+3. `registry.typ` 的 6 个拟人角色是 AI学 专属，其他教材没有对应内容；角色系统需要外置成可配置（T08）。
+4. 中间层块标记的嵌套规则尚未充分设计，复杂版式（双栏、图旁栏）可能表达不了；已冻结到 `md2typ` 实验（ADR 0002）。
 5. 8 章并行时，术语表是全项目唯一的强耦合点，必须提前定死。

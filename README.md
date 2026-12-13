@@ -1,28 +1,38 @@
 # AI 教材协作工程
 
-把任意一门教材，按 AI学 的版式与语气重排成「有角色、有情境、有小结」的书。
-设计稿见 [FRAMEWORK.md](FRAMEWORK.md)。当前仓库包含：**已验证可编译的论文级模板**、协作流程、常驻构建服务器。
+把任意一门教材，参考 AI学 的**结构与版式逻辑**（不照搬其内容、角色、文案），重排成「有角色、有情境、有小结」的书。
+设计稿见 [FRAMEWORK.md](FRAMEWORK.md)。当前仓库包含：**已验证可编译的论文级模板**、协作流程文档、构建服务器的配置（未部署、未验证）。
 
 ## 三个人的最小闭环
 
 每人一台机器，一台常驻小服务器（Docker）。
 
-1. 仓库：GitHub 私有仓库（三人被邀请为 collaborator）。
-2. 本地：`git clone` → 装 Typst（或直接用 `vendor/typst`）→ 领任务 → 写 → 提交分支 → PR。
+1. 仓库：GitHub 私有仓库 `orange-ch-cya/AIforSelfEducation`（2026-12-13 已创建并推送；B/C 邀请与 `main` 保护待补，见 [docs/repo-setup.md](docs/repo-setup.md)）。
+2. 本地：`git clone` → `bash tools/install.sh`（取 `vendor/typst` 与中文字体）→ 领任务 → 写 → 提交分支 → PR。
 3. 闸门：CI 编译通过 + QA 通过 + 1 人 review → 合并 `main`。
-4. 服务器：每 5 分钟拉 `main`，编译、检查、把 PDF 发到预览站；坏了没通知就自己看预览站。
+4. 服务器：每 5 分钟拉 `main`，编译、检查、把 PDF 发到预览站（**未部署，未验证**）；坏了没通知就自己看预览站。
 5. 预览：`http://<tailscale-host>:8080/`（只在虚拟内网里可达，不对公网开放）。
+
+## 名册与轮值
+
+| 代号 | 名字 | GitHub |
+|---|---|---|
+| A | sirisisea | @orange-ch-cya |
+| B | 小黑 | TODO（补 handle） |
+| C | 橙子姐姐 | TODO（补 handle） |
+
+第 1 周轮值整合者：**A=sirisisea**（裁决分歧、合并 PR、保证 `main` 可编译）；之后按 A→B→C 轮换，实际值以 [tasks/BOARD.md](tasks/BOARD.md) 为准。
 
 ## 目录
 
 | 路径 | 用途 | 谁能改 |
 |---|---|---|
-| `content/` | 章节正文，一章一文件，按 `chNN/` 分目录 | 该章 owner |
-| `template/` | 版式主题（1464 行，已改本机字体） | 需 PR + review |
+| `content/` | 章节正文，一章一文件 `content/chNN.typ`（可拆子文件） | 该章 owner |
+| `template/` | 版式主题（1467 行，已改本机字体） | 需 PR + review |
 | `assets/` | 图标、插图（>2 MB 走 Git LFS） | 题材 owner |
 | `sources/` | 来源登记 `registry.jsonl` + 抓取快照 | Scout |
 | `decisions/` | ADR：为什么这样决定 | 任何人，合并即生效 |
-| `tasks/` | 任务板（真状态在 GitHub Issues） | 服务器巡检维护 |
+| `tasks/` | 任务板（GitHub 仓库建好后以 Issue 为准） | 当周整合者维护 |
 | `tools/` | 构建、QA、转换器 | 需 PR + review |
 | `server/` | 常驻构建/预览服务（Docker Compose） | 运维负责人 |
 | `output/` | 本地构建产物，**不进 git** | — |
@@ -34,28 +44,36 @@
 bash tools/install.sh
 
 # 编译单篇（开发用，秒级）
-./vendor/typst compile --root . content/第一章.typ output/ch01.pdf
+./vendor/typst compile --root . content/ch01.typ output/ch01.pdf
 
-# 全量编译 + 检查
+# 全量编译 + 内容检查
 python3 tools/build.py
 python3 tools/qa.py
+
+# 仓库不变量检查（CI 第一道：必需文件、registry JSON、禁用路径、import 路径）
+python3 tools/ci_check.py
+
+# 当前只有草稿样张时（_ 开头的文件默认跳过）
+python3 tools/build.py --include-drafts
 
 # 渲染成图片看版式
 ./vendor/typst compile --root . --format png --ppi 120 content/_smoke.typ output/smoke-{p}.png
 ```
 
-`vendor/typst` 是 Linux x86_64 单文件二进制（v0.15.1）。其他平台：`cargo install typst-cli` 或从 GitHub Releases 下对应版本，版本号必须一致。
+`vendor/` **不进仓库**（在 `.gitignore` 里），由 `tools/install.sh` 下载；`vendor/typst` 是 Linux x86_64 单文件二进制（v0.15.1）。其他平台：按 `tools/install.sh` 的提示自行安装同版本 `typst-cli` 与字体，版本号必须一致。
 
-## 协作读这三份
+## 协作读这几份
 
 - [CONTRIBUTING.md](CONTRIBUTING.md)：分支、提交、评审、合并、资产规则。
 - [AGENTS.md](AGENTS.md)：agent 怎么领活、怎么分工、怎么决策、怎么交接。
 - [tasks/BOARD.md](tasks/BOARD.md)：现在有哪些活。
+- [decisions/0002-内容契约v0.md](decisions/0002-内容契约v0.md)：正文契约（v0 直接写 Typst、组件白名单唯一事实源）。
 
 ## 已知限制（别当成已做到）
 
-- **GitHub 仓库还没建**：本机没有 `gh`，创建私有仓库、邀请三人、开分支保护要手动做（见 CONTRIBUTING「第一次开机」）。
+- **协作链路刚搭好、还没演练**：私有仓库 `orange-ch-cya/AIforSelfEducation` 已创建并推送 `main`，但分支保护、B/C 邀请、服务器 deploy key 尚未全部就位；「两人并行提交 → PR → review → 合并 → 服务器出新 PDF」这条链路还没真跑过（见 `docs/repo-setup.md`）。
 - **服务器没部署**：`server/` 的 Dockerfile/compose 只做了配置，`poll.py` 已在本机用假仓库实测（成功/失败/增量三种情况都跑过），但**镜像没构建过**（本机 Docker daemon 未启动）。
 - **CI 没在 GitHub 上跑过**，只校验了 YAML 语法。
-- 凯体用的是标准版霞鹜文楷，它在 Typst 里的家族名是「霞鶩文楷」（繁体名，见 `textbook-theme.typ` 注释），别改成英文名。
+- **`content/` 还没有真实章节**，只有 `_smoke.typ` 样张；`tools/qa.py` 已能查正文结构/占位词/引用登记/术语/绝对路径/正文长度，但 FRAMEWORK §7 的引用正确性抽检、版式溢出、页数偏差仍靠人审。详见 FRAMEWORK §13。
+- 楷体用的是标准版霞鹜文楷，它在 Typst 里的家族名是「霞鶩文楷」（繁体名，见 `textbook-theme.typ` 注释），别改成英文名。
 - 样张里公式框/例题框的标题与边框有轻微压线，换了字体后的副作用，归 T03。

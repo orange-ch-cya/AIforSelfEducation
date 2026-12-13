@@ -1,0 +1,45 @@
+# NOTICE
+
+本仓库有两种许可，按内容分开：
+
+- **代码与模板**：MIT，见 `LICENSE`。
+- **正文内容与插图**：CC BY-NC-SA 4.0，见 `LICENSE-content.md`。
+
+## 一、移植自 AI-Xue 的模板（MIT）
+
+`template/` 下的版式代码（核心是 `template/textbook-theme.typ`）改编自 AI-Xue 项目的
+Typst 教科书写排模板：
+
+- 上游仓库：https://github.com/aporiafox/AI-Xue
+- 作者：高健坤
+- 上游许可：MIT License（排版模板与绘图脚本）
+- 上游版权声明（按 MIT 要求保留）：
+
+      Copyright © 2026 高健坤。保留法律规定的全部署名权及相关权利。
+
+- 本仓库改动：把 Windows 字体映射换成本机/CI 可用的 Linux 字体（Noto Serif/Sans CJK、
+  霞鹜文楷）；其余版式逻辑保持上游结构，后续参数化属于衍生改动。
+- 上述改动同样受 MIT 约束：不得删除 `LICENSE` 与本文件中的版权声明。
+
+## 二、正文与插图（CC BY-NC-SA 4.0）
+
+`content/` 下的教材正文、本仓库原创插图与图表采用 CC BY-NC-SA 4.0，与 AI-Xue 的
+内容许可保持一致。条款摘要、署名方式与官方链接见 `LICENSE-content.md`。
+
+从上游 AI-Xue 复用图片或文字时，除本仓库许可外仍需保留上游署名。
+
+## 三、第三方组件
+
+| 组件 | 用途 | 许可 | 是否随仓库分发 |
+|---|---|---|---|
+| LXGW WenKai（霞鹜文楷） | 正文、旁栏的楷体 | SIL OFL 1.1 | 否，`tools/install.sh` 下载 |
+| Noto Serif / Sans CJK | 正文与标题 | SIL OFL 1.1 | 否，系统包（`fonts-noto-cjk`） |
+| Typst v0.15.1 | 排版引擎 | Apache-2.0 | 否，`vendor/typst` 由脚本获取，不进 git |
+
+字体与 Typst 只作为构建依赖使用，本仓库不修改、不再分发其二进制。构建出的 PDF 内嵌
+字体子集；对外分发 PDF 时保留字体名称与许可说明，不要移除字体元数据。
+
+## 四、维护规则
+
+- 许可证变更必须走 ADR（`decisions/NNNN-*.md`），经三人同意后由当周整合者合并。
+- 发现遗漏的第三方声明或移植来源，在 Issue 里记录，随 PR 补入本文件。

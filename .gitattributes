@@ -1,9 +1,8 @@
-# 图片大于 2 MB 走 LFS，避免仓库膨胀
-assets/**/*.png filter=lfs diff=lfs merge=lfs -text
-assets/**/*.jpg filter=lfs diff=lfs merge=lfs -text
-assets/**/*.jpeg filter=lfs diff=lfs merge=lfs -text
-assets/**/*.webp filter=lfs diff=lfs merge=lfs -text
-assets/**/*.pdf filter=lfs diff=lfs merge=lfs -text
+# 兜底：文本文件统一按 LF 存进仓库、检出为 LF（Windows 协作也不留 CRLF）
+* text=auto eol=lf
+
+# 图片暂不走 LFS：仓库当前资产只有 16 个 SVG（合计约 64 KB），且不能假设每个贡献者都装了
+# git-lfs。单张位图超过 5 MB 时再单独引入 LFS，并在 CONTRIBUTING 写明安装步骤。
 
 # 文本统一换行
 *.typ text eol=lf
@@ -11,3 +10,5 @@ assets/**/*.pdf filter=lfs diff=lfs merge=lfs -text
 *.py text eol=lf
 *.yml text eol=lf
 *.sh text eol=lf
+
+# vendor/ 是二进制目录，不单独声明规则；git 按二进制自动识别，且它不进仓库（见 .gitignore）。
