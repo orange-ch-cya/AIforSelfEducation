@@ -115,13 +115,29 @@ sudoedit /srv/ai-learn/server/.env
 cd /srv/ai-learn/server && sudo docker compose up -d          # 让 builder/preview 重新读环境变量
 sudo systemctl restart ai-learn-sync                          # 改了 SYNC_SECONDS 才需要
 
-# 改了 Dockerfile / nginx 配置 / compose：要重建镜像
+# 改了 Dockerfile / compose：等 CI 的 builder-image job 重建镜像后再拉取
+cd /srv/ai-learn/server && sudo docker compose pull builder && sudo docker compose up -d
+# 本机网络能直连 GitHub 时，也可以跳过 ghcr 自己构建
 cd /srv/ai-learn/server && sudo docker compose up -d --build
 ```
 
 加一个预览分支：`.env` 里的 `BRANCHES=main,ch05-review`，把分支推到 GitHub，再 `docker compose up -d`，几十秒后 `out/ch05-review/` 就有产物。
 
 清理：`out/.work/`、`out/.staging/` 每轮自动清；`out/.prev/<分支>/` 只保留最近一版成功产物；`docker system df` 看镜像占用。
+
+### 镜像从哪来
+
+builder 镜像**不在服务器上构建**：目标服务器直连 GitHub Releases / `raw.githubusercontent.com` 超时，
+typst 17MB 包与霞鶩文楷 13MB 字体拉不下来（实测 gh-proxy 回退 300s 只到 8MB/17MB）。
+
+- CI（`.github/workflows/ci.yml` 的 `builder-image` job）在 `main` 推送、`build` 通过后构建镜像并推
+  `ghcr.io/orange-ch-cya/aiforselfeducation/builder:latest`，另有 `sha-<commit>` 标签。
+- 服务器侧 `deploy.sh` 先 `docker compose pull builder`，拉不到才回退 `docker compose up -d --build`。
+- 包默认私有：GitHub → Packages → 该 package → Package settings → Change visibility → **Public**；
+  或服务器上 `docker login ghcr.io`（只读 PAT）。仓库本身公开，不需要别的凭证。
+- 拉取失败时也可以指定固定版本：`.env` 里设 `BUILDER_IMAGE=ghcr.io/orange-ch-cya/aiforselfeducation/builder:sha-<commit>`。
+- 预览用的 `nginx:1.27-alpine` 来自 Docker Hub；被墙时 `deploy.sh` 回退
+  `m.daocloud.io/docker.io/library/nginx:1.27-alpine` 并重命名（可用 `PREVIEW_IMAGE_MIRROR` 覆盖）。
 
 ## 回滚
 

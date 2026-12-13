@@ -20,6 +20,11 @@ name: ai-textbook
 
 services:
   builder:
+    # 镜像由 CI 在 main 上构建并推 ghcr.io（ci.yml 的 builder-image job）：
+    # 目标服务器到 GitHub Releases 直连超时，本地 docker build 拿不到 typst 与字体。
+    # 服务器 `docker compose pull builder` 即可；deploy.sh 里 pull 失败才回退 --build。
+    # 覆盖镜像（私有 registry / 本地构建 tag）：在 .env 里设 BUILDER_IMAGE=...
+    image: ${BUILDER_IMAGE:-ghcr.io/orange-ch-cya/aiforselfeducation/builder:latest}
     build:
       context: ./builder
       # typst 官方静态包按架构下载；deploy.sh 会按服务器架构自动导出 TYPST_TARGET。

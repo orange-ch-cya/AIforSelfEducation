@@ -82,3 +82,49 @@ jobs:
             output/**/*.png
           if-no-files-found: ignore
           retention-days: 14
+
+  # 服务器用的 builder 镜像：只在 main 推送且 build 通过后构建、推 ghcr.io。
+  # 为什么不在服务器上构建：目标服务器直连 GitHub Releases 超时，typst 17MB 包和
+  # 霞鶩文楷 13MB 字体拉不下来（gh-proxy 回退 300s 也只到 8MB）。Actions 网络正常。
+  # 服务器侧用 `docker compose pull builder`，deploy.sh 里 pull 失败会自动回退本地构建。
+  builder-image:
+    name: builder-image
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 登录 ghcr.io
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 构建并推送 builder 镜像
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}/builder
+        run: |
+          IMAGE="${IMAGE,,}" # docker 标签必须全小写；仓库名大小写混排
+          SHORT_SHA=${GITHUB_SHA::12}
+          docker build \
+            --tag "$IMAGE:latest" \
+            --tag "$IMAGE:sha-$SHORT_SHA" \
+            --build-arg TYPST_TARGET=x86_64-unknown-linux-musl \
+            server/builder
+          docker push "$IMAGE:latest"
+          docker push "$IMAGE:sha-$SHORT_SHA"
+          {
+            echo "### builder 镜像已推送"
+            echo ""
+            echo '```'
+            echo "$IMAGE:latest"
+            echo "$IMAGE:sha-$SHORT_SHA"
+            echo '```'
+          } >>"$GITHUB_STEP_SUMMARY"

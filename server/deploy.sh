@@ -8,7 +8,7 @@
 #   4. 安装 docker + compose 插件（Docker 官方 apt 源）
 #   5. 从 .env.example 生成 server/.env（不含任何密钥）
 #   6. 安装宿主只读同步服务 ai-learn-sync.service（git fetch → refs）
-#   7. docker compose up -d --build
+#   7. 取镜像（CI 推到 ghcr 的 builder 镜像，拉不到才本地构建）并启动容器
 #   8. 等首次构建，跑 healthcheck.sh，打印预览地址与 Tailscale 提示
 #
 # 用法（需要 root；全新服务器上唯一需要手动做的是把公钥加到 GitHub Deploy keys）：
@@ -23,6 +23,7 @@
 #   DEPLOY_DIR      部署克隆路径，默认 /srv/ai-learn
 #   DEPLOY_BRANCH   部署分支，默认 main
 #   BUILD_WAIT_SECONDS  首次构建等待上限，默认 300
+#   PULL_TIMEOUT        拉取 builder 镜像的超时秒数，默认 240
 set -euo pipefail
 
 REPO_URL=${REPO_URL:-${1:-}}
@@ -34,6 +35,7 @@ KNOWN_HOSTS=$SSH_DIR/ai-learn-known_hosts
 SYNC_BIN=/usr/local/bin/ai-learn-sync-repo.sh
 SYNC_UNIT=/etc/systemd/system/ai-learn-sync.service
 BUILD_WAIT_SECONDS=${BUILD_WAIT_SECONDS:-300}
+PULL_TIMEOUT=${PULL_TIMEOUT:-240}
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 SERVER_DIR=$DEPLOY_DIR/server
 
@@ -306,7 +308,37 @@ detect_typst_target() {
   note "typst target：$TYPST_TARGET（架构 $arch）"
 }
 
+# 预览用的 nginx 来自 Docker Hub；国内网络常被屏蔽，回退镜像站再重命名。
+# 回退地址可用 PREVIEW_IMAGE_MIRROR 覆盖（默认 m.daocloud.io）。
+ensure_preview_image() {
+  local img=nginx:1.27-alpine
+  local mirror=${PREVIEW_IMAGE_MIRROR:-m.daocloud.io/docker.io/library/nginx:1.27-alpine}
+  if docker image inspect "$img" >/dev/null 2>&1; then
+    note "预览镜像已存在：$img"
+    return 0
+  fi
+  log "拉取预览镜像：$img"
+  if docker pull "$img"; then
+    return 0
+  fi
+  warn "docker pull $img 失败（Docker Hub 不可达），改从镜像站拉取：$mirror"
+  docker pull "$mirror" ||
+    die "镜像站也拉不到 nginx。请在其他机器 docker save 后传到服务器，或设置 PREVIEW_IMAGE_MIRROR"
+  docker tag "$mirror" "$img"
+}
+
 compose_up() {
+  ensure_preview_image
+  # builder 镜像在 CI 构建（见 .github/workflows/ci.yml 的 builder-image job）。
+  # 先拉镜像：目标服务器直连 GitHub Releases 超时，本地构建大概率卡在 typst/字体下载。
+  log "拉取 builder 镜像（最多 ${PULL_TIMEOUT}s）：docker compose pull builder"
+  if (cd "$SERVER_DIR" && timeout "$PULL_TIMEOUT" docker compose pull builder); then
+    log "启动容器：docker compose up -d"
+    (cd "$SERVER_DIR" && docker compose up -d) ||
+      die "docker compose 启动失败（看上方输出）。修好后重跑本脚本即可，可安全重跑"
+    return 0
+  fi
+  warn "拉取镜像失败（ghcr.io 不可达、或包的可见性不是 public），回退本地构建"
   log "构建并启动容器：docker compose up -d --build"
   (cd "$SERVER_DIR" && docker compose up -d --build) ||
     die "docker compose 启动失败（看上方输出）。修好后重跑本脚本即可，可安全重跑"
