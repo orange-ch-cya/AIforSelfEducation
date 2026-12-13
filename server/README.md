@@ -3,10 +3,14 @@
 一台常驻小机器，**只做只读构建 + 预览**：合并到 GitHub `main` 后自动把 `content/` 编译成 PDF，在虚拟内网（Tailscale）里看。
 不跑分布式调度器、不做 PR 检查（那是 GitHub Actions 的事）、不对外发布正式 PDF。
 
+> **验证记录（2026-12-13，CH4 / Ubuntu 26.04 / Docker 29.1.3）**：部署完成，builder 成功构建 `main`（空 content 预览）、
+> `healthcheck.sh` 9 项全绿、SSH 隧道访问 `127.0.0.1:8081` 正常。踩坑都在「常见问题」里：镜像必须含 `git`、
+> BuildKit 拉 APKINDEX 极慢改用 `DOCKER_BUILDKIT=0`、Docker Hub 不通用 `m.daocloud.io` 预拉镜像。Tailscale 尚未安装。
+
 ## 数据流
 
 ```text
-GitHub 私有仓库
+GitHub 公开仓库（2026-12-13 由 Private 转 Public 以启用分支保护，见 ADR 0003）
    │  宿主 systemd：ai-learn-sync.service 每 SYNC_SECONDS（默认 120s）git fetch
    ▼
 /srv/ai-learn                        ← 服务器上唯一的部署克隆（root 所有，SSH deploy key 只读）
@@ -51,14 +55,14 @@ preview 容器（容器内 :80）→ 宿主只绑 127.0.0.1:8081（默认）
 scp server/deploy.sh you@server:/tmp/
 ssh you@server
 
-# 2. 跑部署。REPO_URL 换成自己的私有仓库 SSH 地址
+# 2. 跑部署。REPO_URL 填本仓库的 SSH 地址
 sudo REPO_URL=git@github.com:orange-ch-cya/AIforSelfEducation.git bash /tmp/deploy.sh
 ```
 
 全新服务器第一次会停在「clone 失败」处等配 deploy key，**只做这一次只读授权**：
 
 1. 脚本会打印服务器本地生成的公钥（也存于 `/root/.ssh/ai-learn-deploy-key.pub`）。
-2. 打开 GitHub 私有仓库 → Settings → Deploy keys → Add deploy key。
+2. 打开 GitHub 仓库 → Settings → Deploy keys → Add deploy key。
 3. Title 填服务器主机名（如 `preview01`），Key 粘贴公钥，**不要勾 Allow write access**。
 4. 回终端按回车，脚本继续 clone → 装 docker → 起容器 → 健康检查 → 打印预览地址。
 
@@ -115,8 +119,11 @@ sudoedit /srv/ai-learn/server/.env
 cd /srv/ai-learn/server && sudo docker compose up -d          # 让 builder/preview 重新读环境变量
 sudo systemctl restart ai-learn-sync                          # 改了 SYNC_SECONDS 才需要
 
-# 改了 Dockerfile / compose：本地重建镜像并重启
-cd /srv/ai-learn/server && sudo docker compose up -d --build
+# 改了 Dockerfile：重建镜像并重启
+sudo bash /srv/ai-learn/server/deploy.sh
+# 手动重建（buildx 在这台机器上拉 APKINDEX 极慢，用 legacy builder）：
+sudo DOCKER_BUILDKIT=0 docker build -t ai-textbook-builder:local /srv/ai-learn/server/builder
+cd /srv/ai-learn/server && sudo docker compose up -d --no-build
 ```
 
 加一个预览分支：`.env` 里的 `BRANCHES=main,ch05-review`，把分支推到 GitHub，再 `docker compose up -d`，几十秒后 `out/ch05-review/` 就有产物。
@@ -135,8 +142,8 @@ builder 镜像**在服务器上本地构建**，不依赖 GitHub Releases 或 Do
   `m.daocloud.io/docker.io/library/alpine:3.20`（可用 `BASE_IMAGE_MIRROR` 覆盖）。
 - 预览用的 `nginx:1.27-alpine` 同样有回退：`m.daocloud.io/docker.io/library/nginx:1.27-alpine`（`PREVIEW_IMAGE_MIRROR`）。
 
-CI（`.github/workflows/ci.yml`）只做检查（`build` + `qa`），不再构建/推送服务器镜像——目标服务器到 ghcr
-的首个包推送会 `denied`，且 Docker Hub 也不通，与其绕远不如让服务器自己构建。
+CI（`.github/workflows/ci.yml`）只做检查（`build` + `qa`），不再构建/推送服务器镜像——实测服务器到 ghcr
+的首个包推送会 `denied`（试过两次），且 Docker Hub 也不通，与其绕远不如让服务器自己构建（ADR 0003）。
 
 ## 回滚
 
@@ -163,7 +170,7 @@ sudo mv out/.prev/main out/main                 # 上一版成功产物
 
 ## 安全
 
-- **只读**：私有仓库用 **Deploy key** 克隆，不加 `Allow write access`；容器只读挂载仓库，容器内没有任何密钥。
+- **只读**：仓库用 **Deploy key** 克隆，不加 `Allow write access`；容器只读挂载仓库，容器内没有任何密钥。
 - **只绑内网**：`PREVIEW_BIND` 默认 `127.0.0.1`，用 `tailscale serve` 或绑 `tailscale0` 地址；不要 `0.0.0.0` / 不做公网端口映射。预览站没有登录鉴权。
 - **密钥位置**：`/root/.ssh/ai-learn-deploy-key`（权限 600，只读）与 `/root/.ssh/ai-learn-known_hosts`；`.env` 不含密钥，权限 600，已 gitignore。
 - **轮换 deploy key**：GitHub 仓库 Settings → Deploy keys 删掉旧 key → 服务器 `sudo rm /root/.ssh/ai-learn-deploy-key*` → 重跑 `deploy.sh` 生成新 key → 加到 GitHub（现有 clone 的 remote 不变，可继续 fetch）。

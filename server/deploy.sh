@@ -320,9 +320,13 @@ ensure_preview_image() {
 compose_up() {
   ensure_base_image
   ensure_preview_image
-  # 首次构建会装 typst/Noto CJK（Alpine CDN）并编译；重跑时可复用层缓存。
-  log "构建并启动容器：docker compose up -d --build"
-  (cd "$SERVER_DIR" && docker compose up -d --build) ||
+  # 用 legacy builder（DOCKER_BUILDKIT=0）显式构建：这台机器上 BuildKit 拉 APKINDEX
+  # 会卡到每个索引 30–120s，legacy builder 走同一网络约 1 分钟。重跑可复用层缓存。
+  log "构建 builder 镜像：DOCKER_BUILDKIT=0 docker build -t ai-textbook-builder:local builder"
+  (cd "$SERVER_DIR" && DOCKER_BUILDKIT=0 docker build -t ai-textbook-builder:local builder) ||
+    die "builder 镜像构建失败（看上方输出）。修好后重跑本脚本即可，可安全重跑"
+  log "启动容器：docker compose up -d --no-build"
+  (cd "$SERVER_DIR" && docker compose up -d --no-build) ||
     die "docker compose 启动失败（看上方输出）。修好后重跑本脚本即可，可安全重跑"
 }
 
