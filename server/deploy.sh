@@ -174,18 +174,20 @@ ensure_clone() {
 
 # 已部署过、而脚本是从仓库外拷来的：拉最新代码后用克隆里的脚本继续
 maybe_update_and_reexec() {
-  if [[ -d "$DEPLOY_DIR/.git" && "$SCRIPT_DIR" != "$DEPLOY_DIR/server" ]]; then
+  # 部署克隆存在就更新到 origin/<branch>：不管脚本是从仓库外拷来的，
+  # 还是直接跑 /srv/ai-learn/server/deploy.sh（后者以前会漏掉 pull，导致 Dockerfile 等改动不生效）。
+  if [[ -d "$DEPLOY_DIR/.git" ]]; then
     log "更新部署克隆到 origin/$DEPLOY_BRANCH"
     git_ssh
     if ! git -C "$DEPLOY_DIR" pull --ff-only --quiet origin "$DEPLOY_BRANCH"; then
       warn "git pull 失败（继续用现有代码部署）"
     fi
   fi
+  # 换到克隆里的最新脚本再跑一遍；用环境变量防自我循环（第二次进来直接继续）。
   local repo_script="$DEPLOY_DIR/server/deploy.sh"
-  if [[ -f "$repo_script" ]] &&
-    [[ "$(realpath -m "$0")" != "$(realpath -m "$repo_script")" ]]; then
+  if [[ -f "$repo_script" && "${AI_LEARN_DEPLOY_REEXEC:-0}" != "1" ]]; then
     log "改从部署克隆运行最新脚本：$repo_script"
-    exec bash "$repo_script" "$@"
+    AI_LEARN_DEPLOY_REEXEC=1 exec bash "$repo_script" "$@"
   fi
 }
 
