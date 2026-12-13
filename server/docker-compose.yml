@@ -1,0 +1,31 @@
+name: ai-textbook
+
+services:
+  builder:
+    build: ./builder
+    restart: unless-stopped
+    environment:
+      REPO_URL: ${REPO_URL:?请在 .env 里设置 REPO_URL，例如 git@github.com:org/repo.git}
+      BRANCHES: ${BRANCHES:-main}
+      POLL_SECONDS: ${POLL_SECONDS:-300}
+      TZ: ${TZ:-Asia/Shanghai}
+      FONT_PATHS: /opt/fonts
+      # 私钥不叫默认名，必须显式指定
+      GIT_SSH_COMMAND: "ssh -i /root/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/root/.ssh/known_hosts"
+      GIT_TERMINAL_PROMPT: "0"
+    volumes:
+      - ./out:/srv/out
+      - ./work:/srv/work
+      - ./ssh/deploy_key:/root/.ssh/deploy_key:ro
+      - ./ssh/known_hosts:/root/.ssh/known_hosts:ro
+
+  preview:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - builder
+    ports:
+      - "${PREVIEW_PORT:-8080}:80"
+    volumes:
+      - ./out:/usr/share/nginx/html:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro

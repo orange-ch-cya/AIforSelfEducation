@@ -1,0 +1,59 @@
+name: 任务卡
+description: 一个可以独立认领、独立验收的活
+title: "[任务] "
+labels: ["status:ready"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        填完这张卡再开工。认领时把 `status:ready` 换成 `status:claimed` 并指派自己。
+  - type: dropdown
+    id: role
+    attributes:
+      label: 角色
+      options:
+        - Scout（找来源）
+        - Architect（大纲/断言表）
+        - Writer（写正文）
+        - Reviewer（审校）
+        - Editor（组装/排版）
+        - 工具/运维
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: 目标与输入
+      description: 一句话说清产什么、从什么材料出发
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 写入范围
+      description: 允许改的文件/目录前缀，一行一个；范围外只读
+      placeholder: |
+        content/ch02/
+        sources/registry.jsonl
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收命令与标准
+      placeholder: |
+        python3 tools/build.py && python3 tools/qa.py
+        渲染 PNG 看过，无缺字、无 TODO
+    validations:
+      required: true
+  - type: input
+    id: depends
+    attributes:
+      label: 依赖
+      description: 依赖的 Issue 编号，没有写「无」
+      placeholder: "#12、#15"
+  - type: input
+    id: estimate
+    attributes:
+      label: 预计耗时
+      placeholder: 2h

@@ -1,0 +1,17 @@
+# 构建产物
+output/
+server/out/
+
+# 本地二进制与虚拟环境（用 tools/install.sh 获取）
+vendor/
+.venv/
+__pycache__/
+*.pyc
+
+# 服务器私钥
+server/ssh/
+
+# 系统垃圾
+.DS_Store
+Thumbs.db
+*.log
