@@ -8,15 +8,15 @@
 
 | 代号 | 名字 | GitHub | 备注 |
 |---|---|---|---|
-| A | sirisisea | @orange-ch-cya | 第 1 周轮值整合者 |
-| B | 小黑 | TODO（B 补 handle） | 贡献者 |
-| C | 橙子姐姐 | TODO（C 补 handle） | 贡献者 |
+| A | siriseesea | @siriseesea | 第 1 周轮值整合者 |
+| B | 小黑 | @MarkMilk | 贡献者 |
+| C | 橙子姐姐 | @orange-ch-cya | 贡献者、仓库 owner |
 
 ## 轮值整合者
 
 | 周次 | 整合者 | 责任 |
 |---|---|---|
-| 第 1 周（2026-12-13 起） | A=sirisisea | 裁决分歧、合并 PR、保证 `main` 可编译 |
+| 第 1 周（2026-12-13 起） | A=siriseesea | 裁决分歧、合并 PR、保证 `main` 可编译 |
 
 轮值方式：A→B→C 顺序轮换，每周一换人；实际值以本表为准，与 AGENTS.md §四 一致。
 
@@ -26,7 +26,7 @@
 
 | ID | 任务 | 角色 | 写入范围 | 依赖 | 状态 | 负责人 |
 |---|---|---|---|---|---|---|
-| T01 | 建 GitHub 私有仓库 `orange-ch-cya/AIforSelfEducation`、邀请三人、开分支保护 | 运维 | 无（外部） | — | claimed（未开始，仓库未建） | A=sirisisea |
+| T01 | 建 GitHub 私有仓库 `orange-ch-cya/AIforSelfEducation`、邀请三人、开分支保护 | 运维 | 无（外部） | — | partial：仓库已建（2026-12-13）、16 标签已建、首推 CI 36s 绿；B/C 邀请已发待接受；**分支保护受免费账号限制（403），待定公开/升级 Pro** | lead |
 | T02 | 服务器部署构建/预览栈，跑通自动编译 | 运维 | `server/` | T01 | blocked | — |
 | T03 | 模板样张定稿：修标题压线，补 4 页样张 | 设计 | `template/` `content/_smoke.typ` | — | ready | — |
 | T04 | `tools/build.py` + `tools/qa.py` + `tools/ci_check.py` | 工具 | `tools/` | — | partial：build/ci_check 可用，qa 覆盖结构/引用登记/术语等 8 项；§7 的引用正确性、版式溢出、页数偏差未实现 | — |

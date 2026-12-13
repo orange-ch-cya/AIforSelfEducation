@@ -333,7 +333,7 @@ forbidden: [template/, blueprint/, content/ 下其他章, assets/fonts]
 
 **未验证**
 
-- CI 一次没跑过：`.github/workflows/ci.yml` 只在本地看过，GitHub Actions 上的 typst 安装、字体与缓存行为未知。
+- CI 只在 `main` 首推时跑过一次（2026-12-13，36s，job `build` 绿）；PR 触发、缓存命中、失败路径未验证。
 - 服务器部署未实机验证：轮询间隔、deploy key、容器构建都只按文档设计；预览页没人访问过。
 - 并发协作（多分支、多 PR、review、轮值整合）尚未演练——T11「协作脊柱演练」负责验证。
 

@@ -2,20 +2,19 @@
 # 语法：路径模式 + 一个或多个 @handle；后写的规则覆盖先写的。
 # 生效前提：owner 必须是仓库 collaborator（有写权限）；文件放根目录或 .github/ 均可。
 
-# 默认兜底：第 1 周轮值整合者 A（sirisisea）
-*  @orange-ch-cya
+# 默认兜底：第 1 周轮值整合者 A（siriseesea）
+*  @siriseesea
 
 # 全局共享路径：同一时间只允许一个任务改，必须由整合者 review
-/template/               @orange-ch-cya
-/tools/                  @orange-ch-cya
-/server/                 @orange-ch-cya
-/.github/                @orange-ch-cya
-/decisions/              @orange-ch-cya
-/FRAMEWORK.md            @orange-ch-cya
-/tasks/BOARD.md          @orange-ch-cya
-/sources/registry.jsonl  @orange-ch-cya
+/template/               @siriseesea
+/tools/                  @siriseesea
+/server/                 @siriseesea
+/.github/                @siriseesea
+/decisions/              @siriseesea
+/FRAMEWORK.md            @siriseesea
+/tasks/BOARD.md          @siriseesea
+/sources/registry.jsonl  @siriseesea
 
-# B/C 的 GitHub handle 尚未确定，确定后补进上面的规则（改成「整合者 + 该路径负责人」），
-# 各章 owner 以后按章追加，例如：
-# /content/ch01/  @handle-B
+# 章 owner 以后按章追加（B=@MarkMilk、C=@orange-ch-cya），例如：
+# /content/ch01/  @MarkMilk
 # 轮值整合者每周换人时同步改本文件；改 CODEOWNERS 本身也要 PR + review。

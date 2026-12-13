@@ -11,10 +11,10 @@
 做完后应达到的状态（末节有逐项核对表）：
 
 - [x] 私有仓库 `orange-ch-cya/AIforSelfEducation`，`main` 上有初始提交；
-- [ ] B/C 已接受 collaborator 邀请；
-- [ ] 5 个 `status:` + 5 个 `type:` + 6 个 `role:` 共 16 个标签齐全；
-- [ ] `main` 禁止直推、禁止 force push，PR 需 1 个 approval 且 `build` 检查通过；
-- [ ] Actions 里 `ci` 跑过且 job `build` 绿；
+- [ ] B/C（@siriseesea、@MarkMilk）邀请已发，待对方接受；
+- [x] 5 个 `status:` + 5 个 `type:` + 6 个 `role:` 共 16 个标签齐全（2026-12-13）；
+- [ ] `main` 禁止直推、PR 需 1 个 approval 且 `build` 检查通过 —— **受 GitHub 免费账号限制，私有仓库暂不能启用（实测 API 403）**，需「仓库转公开」或「升级 GitHub Pro」二选一；
+- [x] Actions 里 `ci` 跑过且 job `build` 绿（首推 36s）；
 - [ ] 服务器只读 deploy key 已添加，服务器上能 clone 但不能 push。
 
 ## 第 1 步 建私有空仓库（✅ 已完成，保留作重建步骤）
