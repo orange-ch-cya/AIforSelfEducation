@@ -1,31 +1,74 @@
+# AI 教材预览栈：builder 只读构建 + nginx 只读预览。
+#
+# 网络（重要）：预览默认只绑定 127.0.0.1，不对公网暴露。两种 Tailscale 方案：
+#   方案 A（推荐）：保持 PREVIEW_BIND=127.0.0.1，在服务器上执行
+#       tailscale serve --bg 8080
+#     由 Tailscale 负责 HTTPS/tailnet 鉴权，nginx 只监听回环。
+#   方案 B：把 PREVIEW_BIND 设为 tailscale0 的地址（`tailscale ip -4` 拿到的 100.x.y.z），
+#     只绑虚拟内网卡，端口依旧不经过公网。
+#   不要把 PREVIEW_BIND 改成 0.0.0.0：预览站没有登录鉴权，公网可达 = 仓库内容公开。
+#
+# 数据流：宿主把仓库 clone 到 /srv/ai-learn（部署克隆），只读挂载给 builder；
+#   git fetch 由宿主 systemd 服务 ai-learn-sync.service 完成，builder 容器内不持有密钥。
+#   构建失败时保留上一版成功产物，OUT/.prev/<branch>/ 是上一版备份（回滚见 README）。
+#
+# 日常命令（在 server/ 目录）：
+#   docker compose ps
+#   docker compose logs -f builder
+#   docker compose exec builder python3 /app/poll.py --once --force   # 手动重建
 name: ai-textbook
 
 services:
   builder:
-    build: ./builder
+    build:
+      context: ./builder
+      # typst 官方静态包按架构下载；deploy.sh 会按服务器架构自动导出 TYPST_TARGET。
+      # 手动构建 ARM 服务器时：export TYPST_TARGET=aarch64-unknown-linux-musl
+      args:
+        TYPST_TARGET: ${TYPST_TARGET:-x86_64-unknown-linux-musl}
     restart: unless-stopped
     environment:
-      REPO_URL: ${REPO_URL:?请在 .env 里设置 REPO_URL，例如 git@github.com:org/repo.git}
       BRANCHES: ${BRANCHES:-main}
-      POLL_SECONDS: ${POLL_SECONDS:-300}
+      POLL_SECONDS: ${POLL_SECONDS:-30}
       TZ: ${TZ:-Asia/Shanghai}
-      FONT_PATHS: /opt/fonts
-      # 私钥不叫默认名，必须显式指定
-      GIT_SSH_COMMAND: "ssh -i /root/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/root/.ssh/known_hosts"
-      GIT_TERMINAL_PROMPT: "0"
     volumes:
+      # 只读挂载整个部署克隆：容器内没有写仓库的权限，也没有任何私钥
+      - ..:/srv/repo:ro
+      # 发布目录：唯一可写挂载，由 preview 只读共享
       - ./out:/srv/out
-      - ./work:/srv/work
-      - ./ssh/deploy_key:/root/.ssh/deploy_key:ro
-      - ./ssh/known_hosts:/root/.ssh/known_hosts:ro
+    healthcheck:
+      # status.json 每轮轮询都会刷新；超过 30 分钟没更新 = 构建守护卡死
+      test: ["CMD-SHELL", "test -f /srv/out/status.json && find /srv/out/status.json -mmin -30 | grep -q ."]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 180s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   preview:
     image: nginx:1.27-alpine
     restart: unless-stopped
     depends_on:
-      - builder
+      builder:
+        condition: service_started
     ports:
-      - "${PREVIEW_PORT:-8080}:80"
+      # 默认只绑回环；Tailscale 方案见文件头注释
+      - "${PREVIEW_BIND:-127.0.0.1}:${PREVIEW_PORT:-8080}:80"
     volumes:
       - ./out:/usr/share/nginx/html:ro
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

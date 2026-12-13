@@ -1,0 +1,21 @@
+[Unit]
+Description=AI 教材部署克隆只读同步（git fetch）
+Documentation=file:/srv/ai-learn/server/README.md
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+# .env 由 server/deploy.sh 从 .env.example 生成；缺失时也能启动（所有键都有默认值）
+EnvironmentFile=-/srv/ai-learn/server/.env
+ExecStart=/usr/local/bin/ai-learn-sync-repo.sh
+Restart=always
+RestartSec=15
+# 只读 key + 读仓库；fetch 只会写 .git 内的 refs，不需要 root 以外的权限
+User=root
+Group=root
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
