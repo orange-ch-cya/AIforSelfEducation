@@ -63,7 +63,7 @@ Typst 用 `vendor/typst`（Linux x86_64，v0.15.1）。`vendor/` **不提交进�
 
 ## 发布
 
-- 预览站：服务器部署后每次 `main` 更新自动构建（**未部署，未验证**），地址见 `server/README.md`。
+- 预览站：每次 `main` 更新自动构建（2026-12-13 已部署，`healthcheck.sh` 9 项绿；带正文构建待 M1），地址见 `server/README.md`。
 - 对外 PDF 目前是手工流程：打 tag（如 `v0.1`）→ 用该 tag 构建 → 人工通读检查 → 分发。服务器不自动发布对外 PDF（未实现，未验证）。
 
 ## 禁止

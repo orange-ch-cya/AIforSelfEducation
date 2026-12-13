@@ -69,8 +69,8 @@ AI-learn/
 ├─ assets/
 │  └─ figures/               # 图表源码（matplotlib .py）与产物
 ├─ decisions/                # ADR：为什么这样决定（合并即生效）
-├─ server/                   # 常驻构建/预览服务（Docker Compose，未部署）
-├─ .github/                  # CI 配置（未在 GitHub 上跑过）
+├─ server/                   # 常驻构建/预览服务（Docker Compose，2026-12-13 已部署）
+├─ .github/                  # CI 配置（GitHub Actions，已验证）
 ├─ output/                   # 生成物（PDF/PNG），gitignore
 └─ tasks/                    # 任务板 BOARD.md；会话内用 DSH team task
 ```

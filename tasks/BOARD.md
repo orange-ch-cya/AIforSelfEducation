@@ -44,7 +44,7 @@
 | ID | 任务 | 产出 | 验收 |
 |---|---|---|---|
 | T00 | 模板移植到本机字体并验证编译 | `template/textbook-theme.typ`、`output/smoke.pdf` | 992×1403 PNG 人工看过，无缺字；本机 0 warning 编译 |
-| T10 | 协作基建 | `README` `CONTRIBUTING` `AGENTS` `server/` `.github/` | 文档与脚本落地；GitHub/服务器尚未实机验证 |
+| T10 | 协作基建 | `README` `CONTRIBUTING` `AGENTS` `server/` `.github/` | 文档与脚本落地；GitHub CI 与服务器部署均已实机验证（2026-12-13） |
 
 ## 规则
 
