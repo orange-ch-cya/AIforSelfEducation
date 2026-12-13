@@ -1,6 +1,6 @@
 # AI-learn 生产框架（设计稿 v0.1）
 
-> 状态：**设计稿 v0.1**。模板已在本机 0 warning 编译通过（`output/smoke.pdf`，PNG 人工看过版式）；协作层文档已落地（README / CONTRIBUTING / AGENTS / server），但 GitHub 仓库、CI、服务器部署尚未实机验证——见 §13「当前实现状态」。
+> 状态：**设计稿 v0.1**。模板已在本机 0 warning 编译通过（`output/smoke.pdf`，PNG 人工看过版式）；协作层文档已落地（README / CONTRIBUTING / AGENTS / server），GitHub 仓库、CI、服务器部署已于 2026-12-13 实机跑通——见 §13「当前实现状态」。
 > 与本文有出入时，以 `decisions/` 下的 ADR 为准。ADR 0001：v0 阶段正文**直接写 Typst**。ADR 0002（内容契约 v0）：Markdown 中间层冻结到 `md2typ` 实验；组件白名单唯一事实源 = §4.4。
 
 ---
@@ -323,35 +323,35 @@ forbidden: [template/, blueprint/, content/ 下其他章, assets/fonts]
 
 截至 2026-12-13，能用「已做 / 未验证 / 未做」三栏说清，不夸大：
 
-**已做**
+**已做（实机验证）**
 
-- 本地 git 仓库已建（初始提交 `9ff269f`）。
-- `template/textbook-theme.typ`（1467 行）在本机 **0 warning** 编译通过，中文字形正常；字体（Noto Serif/Sans CJK SC、标准版霞鹜文楷）已装好，`tools/install.sh` 可复现。
-- `tools/build.py` 可用（递归编译 `content/**/*.typ`）；`tools/qa.py` 已实现 8 项内容检查；`tools/ci_check.py` 可用（仓库不变量）。§7 的引用正确性抽检、版式溢出、页数偏差仍未自动检查。
-- 协作层文档（README / CONTRIBUTING / AGENTS / BOARD / decisions 0001–0002）已写成，但 GitHub 上还没跑过。
-- `server/builder/poll.py` 已用本地假仓库跑通「拉取→构建→写状态」，服务器文档已写。
+- 本地 git 仓库 + GitHub 公开仓库 `orange-ch-cya/AIforSelfEducation`，`main` 已推送；`main` 分支保护已启用：必须 PR、1 个 approval、`build` 检查通过、禁 force push（`enforce_admins=false`，owner 可用 `--admin` 绕过）。
+- CI（`.github/workflows/ci.yml`）已验证四种路径：`main` 首推、PR 成功、PR 编译失败（负向测试被 `build` 拦，PR 卡在 `REVIEW_REQUIRED`）、PR 重新触发；单次 30–40s。
+- 协作脊柱演练（T11）：两个分支并行改互不重叠文件 → 两个 PR → CI → 合并 → 服务器构建到该提交。因只有一个 GitHub 账号，review 用 `--admin` 代替，真人双账号 review 未验证。
+- 服务器 CH4（Ubuntu 26.04，Docker 29）已部署：只读 deploy key → 宿主 systemd 定时 fetch → builder 轮询 → `git archive` → typst 编译 → 原子发布；`healthcheck.sh` 9 项全绿，SSH 隧道访问 `127.0.0.1:8081` 验证过。镜像在服务器本地构建（ADR 0003）。
+- `template/textbook-theme.typ`（1467 行）本机 **0 warning** 编译通过；`tools/install.sh`、`build.py`、`qa.py`、`ci_check.py` 均可用。§7 的引用正确性抽检、版式溢出、页数偏差仍未自动检查。
 
 **未验证**
 
-- CI 只在 `main` 首推时跑过一次（2026-12-13，36s，job `build` 绿）；PR 触发、缓存命中、失败路径未验证。
-- 服务器部署未实机验证：轮询间隔、deploy key、容器构建都只按文档设计；预览页没人访问过。
-- 并发协作（多分支、多 PR、review、轮值整合）尚未演练——T11「协作脊柱演练」负责验证。
+- 带真实正文的构建：CI 与服务器目前都只跑过「空内容放行」路径（`--allow-empty`）；M1 落第一篇后要删掉该开关再验。
+- 真人双账号协作：B/C（@siriseesea、@MarkMilk）邀请已发待接受；CODEOWNERS 目前只有 `@orange-ch-cya`，多人 review 未演练。
+- Tailscale / 内网穿透：服务器未装 Tailscale，预览只绑回环，靠 SSH 隧道访问；虚拟内网访问未验证。
+- 长时间运行稳定性（builder 守护、宿主同步服务）与并发冲突场景还没经历过真实使用。
 
 **未做**
 
-- GitHub 私有仓库 `orange-ch-cya/AIforSelfEducation` 已于 2026-12-13 创建并推送 `main`；分支保护、B/C 邀请、Issue/PR/CODEOWNERS 流程尚未启用（见 `docs/repo-setup.md`）。
 - `tools/md2typ.py`、`tools/ingest.py`、`tools/review.py`、引用检查脚本都还未写。
 - `content/` 下没有真实章节（只有 `_smoke.typ` 模板样例），`project.yaml`、`blueprint/`、术语表、角色卡外置（T08）均未开始。
 - G0–G4 闸门全部未过：无立项确认、无源清单、无大纲、无成稿、无发布。
 
-因此当前阶段是 **M0 进行中**：M0 定义见 §10，任务与依赖见 `tasks/BOARD.md`。
+因此当前阶段是 **M0 收尾**：协作/构建/预览链路已通，下一步进入「从方向生产」（M1 第一篇）。M0 定义见 §10，任务与依赖见 `tasks/BOARD.md`。
 
 ---
 
 ## 附录 A：已知风险与现状（2026-12-13）
 
 1. 模板 1467 行里混着 AI学 专属内容（封面文案、角色卡、版权页），换教材会露出别人的书名——角色卡外置归 T08，其余参数化方案未定。
-2. 字体已装好，模板在本机 **0 warning 编译**（`output/smoke.pdf`，PNG 人工看过）；CI/服务器环境尚未跑过编译（未验证）。
+2. 字体已装好，模板在本机 **0 warning 编译**（`output/smoke.pdf`，PNG 人工看过）；CI 与服务器只跑过「空内容」构建路径，带正文编译待 M1 验证。
 3. `registry.typ` 的 6 个拟人角色是 AI学 专属，其他教材没有对应内容；角色系统需要外置成可配置（T08）。
 4. 中间层块标记的嵌套规则尚未充分设计，复杂版式（双栏、图旁栏）可能表达不了；已冻结到 `md2typ` 实验（ADR 0002）。
 5. 8 章并行时，术语表是全项目唯一的强耦合点，必须提前定死。

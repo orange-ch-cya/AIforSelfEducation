@@ -26,8 +26,8 @@
 
 | ID | 任务 | 角色 | 写入范围 | 依赖 | 状态 | 负责人 |
 |---|---|---|---|---|---|---|
-| T01 | 建 GitHub 私有仓库 `orange-ch-cya/AIforSelfEducation`、邀请三人、开分支保护 | 运维 | 无（外部） | — | partial：仓库已建（2026-12-13）、16 标签已建、首推 CI 36s 绿；B/C 邀请已发待接受；**分支保护受免费账号限制（403），待定公开/升级 Pro** | lead |
-| T02 | 服务器部署构建/预览栈，跑通自动编译 | 运维 | `server/` | T01 | blocked | — |
+| T01 | 建 GitHub 仓库 `orange-ch-cya/AIforSelfEducation`、邀请三人、开分支保护 | 运维 | 无（外部） | — | partial：仓库已建（2026-12-13）并转公开（为启用分支保护，ADR 0003）、16 标签已建、保护已启用（strict `build` + 1 review，admin 可绕过）、服务器只读 deploy key 已加；B/C 邀请待接受，真人双账号 review 未验证 | lead |
+| T02 | 服务器部署构建/预览栈，跑通自动编译 | 运维 | `server/` | T01 | done：2026-12-13 部署完成，`healthcheck.sh` 9 项全绿（预览 `127.0.0.1:8081`，Tailscale 未装）；带正文构建待 M1 | lead |
 | T03 | 模板样张定稿：修标题压线，补 4 页样张 | 设计 | `template/` `content/_smoke.typ` | — | ready | — |
 | T04 | `tools/build.py` + `tools/qa.py` + `tools/ci_check.py` | 工具 | `tools/` | — | partial：build/ci_check 可用，qa 覆盖结构/引用登记/术语等 8 项；§7 的引用正确性、版式溢出、页数偏差未实现 | — |
 | T05 | 来源登记格式 `sources/registry.jsonl` + 抓取脚本 | Scout | `sources/` `tools/fetch_src.py` | — | ready | — |
@@ -35,7 +35,7 @@
 | T07 | `tools/md2typ` 转换器（实验分支，不阻塞写作） | 工具 | `tools/md2typ.py` | — | ready | — |
 | T08 | 角色卡外置：把 `registry.typ` 的 6 个角色抽成可配置 | 设计 | `template/registry.typ` `template/characters/` | T03 | blocked | — |
 | T09 | 术语表首版（20 个词） | 内容 | `content/术语表.typ` | T06 | blocked | — |
-| T11 | 协作脊柱演练 | 演练 | 无（不改正式文件） | T01、T02 | blocked | lead（主代理） |
+| T11 | 协作脊柱演练 | 演练 | 无（不改正式文件） | T01、T02 | partial：2026-12-13 完成单账号双分支演练（并行 PR、CI、审批门槛、合并、服务器构建到该提交）；真人双账号 review 待邀请接受后补 | lead（主代理） |
 
 **T11 验收**：两名贡献者在不同机器上并行改互不重叠的文件 → 各自开 PR → CI 通过 → 互相 review → 当周整合者合并 → 服务器预览出现最新提交。演练可用临时分支和临时文件，结束后清理。
 

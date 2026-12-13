@@ -1,36 +1,44 @@
 # 仓库搭建手册（T01）
 
-**当前状态（2026-12-13）**：私有仓库
-`https://github.com/orange-ch-cya/AIforSelfEducation` 已由 lead 用 `gh` 创建，`main` 已推送；
-本机 `gh` 已登录账号 `orange-ch-cya`（HTTPS，scope: `repo`）。本文按「复核清单」使用：
+**当前状态（2026-12-13）**：**公开仓库**
+`https://github.com/orange-ch-cya/AIforSelfEducation` 已由 lead 用 `gh` 创建并推送 `main`；
+为保证 `main` 分支保护可用，仓库已从 Private 转为 **Public**（GitHub Free 对私有仓库不开放分支保护，见 ADR 0003）。
+本机 `gh` 已登录账号 `orange-ch-cya`（HTTPS，scope: `repo` + `workflow`）。本文按「复核清单」使用：
 每节标了 ✅ 已完成 / ⬜ 待做。B/C 的机器、换机重建时照做即可。
 
 > 仓库名以本文为准：`orange-ch-cya/AIforSelfEducation`。历史文档里的 `ai-textbook`、`ai-learn`
 > 都是旧名，按本文的名字理解。
 
+> 2026-12-13 实机结果：保护已启用（必须 PR、1 approval、`build` 检查、禁 force push；`enforce_admins=false`，owner 可用 `--admin` 绕过）；
+> CI 首推/PR 成功/PR 失败/重新触发四种路径都跑过；服务器只读 deploy key 已加、部署完成（`healthcheck.sh` 9 项绿）；
+> B/C 邀请已发、待接受，真人双账号 review 与 CODEOWNERS 生效尚未验证。
+
 做完后应达到的状态（末节有逐项核对表）：
 
-- [x] 私有仓库 `orange-ch-cya/AIforSelfEducation`，`main` 上有初始提交；
+- [x] 公开仓库 `orange-ch-cya/AIforSelfEducation`，`main` 上有提交（2026-12-13 由 Private 转 Public，见 ADR 0003）；
 - [ ] B/C（@siriseesea、@MarkMilk）邀请已发，待对方接受；
 - [x] 5 个 `status:` + 5 个 `type:` + 6 个 `role:` 共 16 个标签齐全（2026-12-13）；
-- [ ] `main` 禁止直推、PR 需 1 个 approval 且 `build` 检查通过 —— **受 GitHub 免费账号限制，私有仓库暂不能启用（实测 API 403）**，需「仓库转公开」或「升级 GitHub Pro」二选一；
-- [x] Actions 里 `ci` 跑过且 job `build` 绿（首推 36s）；
-- [ ] 服务器只读 deploy key 已添加，服务器上能 clone 但不能 push。
+- [x] `main` 禁止直推、PR 需 1 个 approval 且 `build` 检查通过（2026-12-13 转公开后启用；`enforce_admins=false` 是过渡设置，A/B 接受邀请后改 `true`）；
+- [x] Actions 里 `ci` 跑过且 job `build` 绿（首推 36s；PR 成功/失败/重新触发也都验证过）；
+- [x] 服务器只读 deploy key 已添加，服务器上能 clone 但不能 push。
 
-## 第 1 步 建私有空仓库（✅ 已完成，保留作重建步骤）
+## 第 1 步 建空仓库（✅ 已完成，保留作重建步骤）
+
+> **可见性：Public。** 2026-12-13 为保证 `main` 分支保护（GitHub Free 私有仓库实测 API 403）已转公开，见 ADR 0003。
+> 重建时按 Public 建；若坚持 Private，需接受「没有分支保护」或升级 GitHub Pro。
 
 lead 已执行：
 
 ```bash
-gh repo create orange-ch-cya/AIforSelfEducation --private \
+gh repo create orange-ch-cya/AIforSelfEducation --public \
   --description "从学习方向到教材：三人 agent 协作 + 服务器预览的开放教材生产线"
 ```
 
 手动路径（没有 gh 时）：浏览器登录 GitHub → <https://github.com/new> → Owner 选
-`orange-ch-cya`、Repository name 填 `AIforSelfEducation`、可见性 **Private**；**不要**勾
+`orange-ch-cya`、Repository name 填 `AIforSelfEducation`、可见性 **Public**；**不要**勾
 README / .gitignore / license（保持空仓库）→ `Create repository`。
 
-**成功标志**：仓库地址 `https://github.com/orange-ch-cya/AIforSelfEducation`，标题旁有 `Private`
+**成功标志**：仓库地址 `https://github.com/orange-ch-cya/AIforSelfEducation`，标题旁有 `Public`
 徽标，页面显示「Quick setup」。
 
 ## 第 2 步 把本地 main 推上去（推荐 gh，PAT 备用）
@@ -60,7 +68,7 @@ README / .gitignore / license（保持空仓库）→ `Create repository`。
 `git remote -v` 有 origin 的 fetch/push 两行，`git branch -vv` 显示 main 跟踪 `origin/main`。
 
 **注意**：这次 push 会顺带触发一次 CI（`.github/workflows/ci.yml` 已在提交里）。等 2–3 分钟
-它跑完，第 5 步才能在保护规则里勾到 `build`。私有仓库的 Actions 默认开启；若 Actions 页
+它跑完，第 5 步才能在保护规则里勾到 `build`。Actions 默认开启；若 Actions 页
 404，先做第 6 步。PAT 只放在本机凭据缓存里，别贴进 Issue、聊天或仓库文件。
 
 ## 第 3 步 邀请 B / C
@@ -137,7 +145,7 @@ branch），推一个分支则成功；PR 在 CI 未绿或没有 review 时，me
 
 - 分支保护要的 status check 名是 job id `build`，不是 workflow 名 `ci`。CI 里改 job 名时，
   第 5 步的勾选项要同步改。
-- 私有仓库用 GitHub Free 计划每月 2000 分钟 Actions 额度；本 CI 一次约 1–3 分钟，三人够用。
+- 公开仓库的 Actions 免费不限分钟（私有仓库才受 GitHub Free 每月 2000 分钟额度限制）；本 CI 一次约 1–3 分钟。
   额度在 `Settings` → `Billing and plans` 看。
 
 ## 第 7 步 图片与 LFS 说明（当前不启用 LFS）
@@ -195,15 +203,16 @@ branch），推一个分支则成功；PR 在 CI 未绿或没有 review 时，me
 
 | 项 | 怎么确认 |
 |---|---|
-| 仓库私有 | 首页标题旁有 `Private` |
-| 初始提交在 | 网页能看到 `9ff269f` 或更新提交 |
+| 仓库公开 | 首页标题旁有 `Public`（转公开以启用分支保护，ADR 0003） |
+| 提交在 | 网页能看到最新 `main` 提交（`9ff269f` 或更新） |
 | 协作成员 | Collaborators 列表有 B/C 且已接受 |
 | 标签齐全 | Labels 页 16 个，名称与第 4 步一致 |
-| 分支保护 | Branches/Rules 里有 `main`，含 PR、1 approval、`build`、禁 force push |
+| 分支保护 | Branches/Rules 里有 `main`，含 PR、1 approval、`build`、禁 force push；`enforce_admins` 过渡期为 false |
 | CI 绿 | Actions → 最近一次 `ci` → job `build` 绿 |
 | 图片 | 未启用 LFS；单张位图 < 5 MB，大文件放服务器/图床 |
 | 服务器只读 | deploy key 无 write；clone 成功、push 被拒 |
-| 记录 | 在 `tasks/BOARD.md` 把 T01 标记完成，Issue 里写日期与链接 |
+| 服务器部署 | `healthcheck.sh` 9 项绿，`out/status.json` 的 commit 是最新 `main` |
+| 记录 | 在 `tasks/BOARD.md` 更新 T01/T02，Issue 里写日期与链接 |
 
 ## 备选：有 gh CLI 的加速路径
 
@@ -211,7 +220,7 @@ branch），推一个分支则成功；PR 在 CI 未绿或没有 review 时，me
 因为 `gh api` 的 JSON 参数容易写错。
 
 ```bash
-gh repo create orange-ch-cya/AIforSelfEducation --private --source=. --remote=origin --push
+gh repo create orange-ch-cya/AIforSelfEducation --public --source=. --remote=origin --push
 
 # 标签（逐个建，颜色按第 4 步的表）
 gh label create "status:ready" --color 0e8a16
@@ -230,7 +239,7 @@ gh repo deploy-key add deploy_key.pub --title ai-learn-builder
 - **建仓库时手滑勾了 README**：远程已有初始提交，本地首推会冲突。要么
   `git pull --rebase origin main` 后推，要么删掉远程仓库重建成空仓库。
 - **分支保护里搜不到 `build`**：CI 还没跑过；先让首推或任意 PR 触发一次，刷新规则页。
-- **Actions 页 404**：私有仓库 Actions 被关，按第 6 步打开；组织策略限制时找组织 owner。
+- **Actions 页 404**：Actions 被关，按第 6 步打开；组织策略限制时找组织 owner。
 - **CODEOWNERS 不生效**：文件必须在仓库根目录或 `.github/`；owner 必须是 collaborator；
   handle 拼写要对。
 - **clone 后图片打不开**：本仓库未启用 LFS，正常 `git clone` 即可；若以后开了 LFS，

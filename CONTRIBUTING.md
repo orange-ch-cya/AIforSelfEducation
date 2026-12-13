@@ -2,9 +2,10 @@
 
 ## 第一次开机（做一次）
 
-本地仓库已初始化（首次提交 `2c99332`），私有仓库 `orange-ch-cya/AIforSelfEducation` 已建并绑定
-`origin`（HTTPS）。剩下：邀请 B/C、开 `main` 分支保护、加服务器只读 deploy key —— 逐步清单见
-[`docs/repo-setup.md`](docs/repo-setup.md)。
+本地仓库已初始化（首次提交 `2c99332`），公开仓库 `orange-ch-cya/AIforSelfEducation` 已建并绑定
+`origin`（HTTPS），`main` 分支保护已启用（必须 PR + 1 approval + `build` 绿；owner 过渡期可 `--admin`）。
+剩下：B/C（@siriseesea、@MarkMilk）接受邀请、接受后把 `enforce_admins` 收紧为 `true` —— 逐步清单见
+[`docs/repo-setup.md`](docs/repo-setup.md)；服务器已部署，见 [`server/README.md`](server/README.md)。
 
 ```bash
 # 认证（二选一）：装了 gh 且已登录 → gh auth setup-git；没有 gh → 用 PAT 当 HTTPS 密码

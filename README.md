@@ -7,11 +7,11 @@
 
 每人一台机器，一台常驻小服务器（Docker）。
 
-1. 仓库：GitHub 私有仓库 `orange-ch-cya/AIforSelfEducation`（2026-12-13 已创建并推送；B/C 邀请与 `main` 保护待补，见 [docs/repo-setup.md](docs/repo-setup.md)）。
+1. 仓库：GitHub 公开仓库 `orange-ch-cya/AIforSelfEducation`（2026-12-13 已创建并推送；`main` 分支保护已开，owner 过渡期可用 `--admin` 绕过；B/C 邀请待接受，见 [docs/repo-setup.md](docs/repo-setup.md)）。
 2. 本地：`git clone` → `bash tools/install.sh`（取 `vendor/typst` 与中文字体）→ 领任务 → 写 → 提交分支 → PR。
 3. 闸门：CI 编译通过 + QA 通过 + 1 人 review → 合并 `main`。
-4. 服务器：宿主每 120s `git fetch`，容器每 30s 轮询提交，编译 + QA 后把 PDF 发到预览站（**未部署，未验证**）；失败保留上一版。
-5. 预览：`http://<tailscale-host>:8081/`（只在虚拟内网里可达，不对公网开放）。
+4. 服务器：宿主每 120s `git fetch`，容器每 30s 轮询提交，编译 + QA 后把 PDF 发到预览站（2026-12-13 已部署，`healthcheck.sh` 9 项绿；带正文构建待 M1）；失败保留上一版。
+5. 预览：目前只绑 `127.0.0.1:8081`，用 SSH 隧道查看；Tailscale 未装，虚拟内网访问未验证（不对公网开放）。
 
 ## 名册与轮值
 
@@ -71,9 +71,9 @@ python3 tools/build.py --include-drafts
 
 ## 已知限制（别当成已做到）
 
-- **协作链路刚搭好、还没演练**：私有仓库 `orange-ch-cya/AIforSelfEducation` 已创建并推送 `main`，CI 首推 36s 跑绿；但 `main` 保护受 GitHub 免费账号限制（私有仓库开不了分支保护/规则集，实测 403）、B/C 邀请待接受、服务器 deploy key 未加；「两人并行提交 → PR → review → 合并 → 服务器出新 PDF」这条链路还没真跑过（见 `docs/repo-setup.md`）。
-- **服务器没部署**：`server/` 的 Dockerfile/compose 只做了配置，`poll.py` 已在本机用假仓库实测（成功/失败/增量三种情况都跑过），但**镜像没构建过**（本机 Docker daemon 未启动）。
-- **CI 只在 `main` 首推时跑过一次**（36s，job `build` 绿）；PR 触发、缓存命中、失败路径还没验证。
+- **协作链路已演练（单账号）**：公开仓库 `orange-ch-cya/AIforSelfEducation`，`main` 已开分支保护（PR + 1 approval + `build` 检查 + 禁 force push；`enforce_admins=false`，owner 仍可 `--admin` 绕过）。2026-12-13 用两个分支并行 PR 演练过「CI → 审批门槛 → 合并 → 服务器构建到该提交」；B/C（@siriseesea、@MarkMilk）邀请待接受，真人双账号 review 未验证（见 `docs/repo-setup.md`）。
+- **服务器已部署**：CH4（Ubuntu 26.04）上「只读 sync → builder → nginx 预览」跑通，`healthcheck.sh` 9 项全绿；预览只绑 `127.0.0.1:8081`（未装 Tailscale，目前只能 SSH 隧道看）。`content/` 无正文，所以当前预览是空页，**带正文的构建待 M1**。
+- **CI 已验证**：`main` 推送、PR 成功、PR 失败（故意编译错）、重新触发四种路径都跑过；带缓存单次约 30–40s。
 - **`content/` 还没有真实章节**，只有 `_smoke.typ` 样张；`tools/qa.py` 已能查正文结构/占位词/引用登记/术语/绝对路径/正文长度，但 FRAMEWORK §7 的引用正确性抽检、版式溢出、页数偏差仍靠人审。详见 FRAMEWORK §13。
 - 楷体用的是标准版霞鹜文楷，它在 Typst 里的家族名是「霞鶩文楷」（繁体名，见 `textbook-theme.typ` 注释），别改成英文名。
 - 样张里公式框/例题框的标题与边框有轻微压线，换了字体后的副作用，归 T03。
