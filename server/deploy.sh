@@ -8,7 +8,7 @@
 #   4. 安装 docker + compose 插件（Docker 官方 apt 源）
 #   5. 从 .env.example 生成 server/.env（不含任何密钥）
 #   6. 安装宿主只读同步服务 ai-learn-sync.service（git fetch → refs）
-#   7. 取镜像（CI 推到 ghcr 的 builder 镜像，拉不到才本地构建）并启动容器
+#   7. 本地构建 builder 镜像并启动容器（typst 走 Alpine 包源，字体随仓库分发）
 #   8. 等首次构建，跑 healthcheck.sh，打印预览地址与 Tailscale 提示
 #
 # 用法（需要 root；全新服务器上唯一需要手动做的是把公钥加到 GitHub Deploy keys）：
@@ -23,7 +23,6 @@
 #   DEPLOY_DIR      部署克隆路径，默认 /srv/ai-learn
 #   DEPLOY_BRANCH   部署分支，默认 main
 #   BUILD_WAIT_SECONDS  首次构建等待上限，默认 300
-#   PULL_TIMEOUT        拉取 builder 镜像的超时秒数，默认 240
 set -euo pipefail
 
 REPO_URL=${REPO_URL:-${1:-}}
@@ -35,7 +34,6 @@ KNOWN_HOSTS=$SSH_DIR/ai-learn-known_hosts
 SYNC_BIN=/usr/local/bin/ai-learn-sync-repo.sh
 SYNC_UNIT=/etc/systemd/system/ai-learn-sync.service
 BUILD_WAIT_SECONDS=${BUILD_WAIT_SECONDS:-300}
-PULL_TIMEOUT=${PULL_TIMEOUT:-240}
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 SERVER_DIR=$DEPLOY_DIR/server
 
@@ -283,29 +281,21 @@ install_sync_service() {
 # ---------------------------------------------------------------------------
 # 7. 容器
 # ---------------------------------------------------------------------------
-# 镜像里的 typst 是官方静态包，按 CPU 架构下载；compose 用这个变量做 build args。
-TYPST_TARGET=${TYPST_TARGET:-}
-detect_typst_target() {
-  if [[ -n "$TYPST_TARGET" ]]; then
-    note "typst target：$TYPST_TARGET（来自环境变量）"
-    return
+# 构建用的基础镜像来自 Docker Hub；国内网络常被屏蔽，回退镜像站再重命名。
+ensure_base_image() {
+  local img=alpine:3.20
+  local mirror=${BASE_IMAGE_MIRROR:-m.daocloud.io/docker.io/library/alpine:3.20}
+  if docker image inspect "$img" >/dev/null 2>&1; then
+    return 0
   fi
-  local arch
-  if command -v dpkg >/dev/null 2>&1; then
-    arch=$(dpkg --print-architecture)
-  else
-    arch=$(uname -m)
+  log "拉取构建基础镜像：$img"
+  if docker pull "$img"; then
+    return 0
   fi
-  case "$arch" in
-    amd64 | x86_64) TYPST_TARGET=x86_64-unknown-linux-musl ;;
-    arm64 | aarch64) TYPST_TARGET=aarch64-unknown-linux-musl ;;
-    *)
-      warn "未识别架构 $arch，按 x86_64 下载 typst；构建失败时手工 export TYPST_TARGET=<arch>"
-      TYPST_TARGET=x86_64-unknown-linux-musl
-      ;;
-  esac
-  export TYPST_TARGET
-  note "typst target：$TYPST_TARGET（架构 $arch）"
+  warn "docker pull $img 失败（Docker Hub 不可达），改从镜像站拉取：$mirror"
+  docker pull "$mirror" ||
+    die "镜像站也拉不到 alpine。请在其他机器 docker save 后传到服务器，或设置 BASE_IMAGE_MIRROR"
+  docker tag "$mirror" "$img"
 }
 
 # 预览用的 nginx 来自 Docker Hub；国内网络常被屏蔽，回退镜像站再重命名。
@@ -328,17 +318,9 @@ ensure_preview_image() {
 }
 
 compose_up() {
+  ensure_base_image
   ensure_preview_image
-  # builder 镜像在 CI 构建（见 .github/workflows/ci.yml 的 builder-image job）。
-  # 先拉镜像：目标服务器直连 GitHub Releases 超时，本地构建大概率卡在 typst/字体下载。
-  log "拉取 builder 镜像（最多 ${PULL_TIMEOUT}s）：docker compose pull builder"
-  if (cd "$SERVER_DIR" && timeout "$PULL_TIMEOUT" docker compose pull builder); then
-    log "启动容器：docker compose up -d"
-    (cd "$SERVER_DIR" && docker compose up -d) ||
-      die "docker compose 启动失败（看上方输出）。修好后重跑本脚本即可，可安全重跑"
-    return 0
-  fi
-  warn "拉取镜像失败（ghcr.io 不可达、或包的可见性不是 public），回退本地构建"
+  # 首次构建会装 typst/Noto CJK（Alpine CDN）并编译；重跑时可复用层缓存。
   log "构建并启动容器：docker compose up -d --build"
   (cd "$SERVER_DIR" && docker compose up -d --build) ||
     die "docker compose 启动失败（看上方输出）。修好后重跑本脚本即可，可安全重跑"
@@ -410,7 +392,6 @@ main() {
   maybe_update_and_reexec "$@"
   ensure_docker
   ensure_env
-  detect_typst_target
   install_sync_service
   compose_up
   if wait_for_first_build; then

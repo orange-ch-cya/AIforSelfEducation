@@ -115,9 +115,7 @@ sudoedit /srv/ai-learn/server/.env
 cd /srv/ai-learn/server && sudo docker compose up -d          # 让 builder/preview 重新读环境变量
 sudo systemctl restart ai-learn-sync                          # 改了 SYNC_SECONDS 才需要
 
-# 改了 Dockerfile / compose：等 CI 的 builder-image job 重建镜像后再拉取
-cd /srv/ai-learn/server && sudo docker compose pull builder && sudo docker compose up -d
-# 本机网络能直连 GitHub 时，也可以跳过 ghcr 自己构建
+# 改了 Dockerfile / compose：本地重建镜像并重启
 cd /srv/ai-learn/server && sudo docker compose up -d --build
 ```
 
@@ -127,17 +125,18 @@ cd /srv/ai-learn/server && sudo docker compose up -d --build
 
 ### 镜像从哪来
 
-builder 镜像**不在服务器上构建**：目标服务器直连 GitHub Releases / `raw.githubusercontent.com` 超时，
-typst 17MB 包与霞鶩文楷 13MB 字体拉不下来（实测 gh-proxy 回退 300s 只到 8MB/17MB）。
+builder 镜像**在服务器上本地构建**，不依赖 GitHub Releases 或 Docker Hub：
 
-- CI（`.github/workflows/ci.yml` 的 `builder-image` job）在 `main` 推送、`build` 通过后构建镜像并推
-  `ghcr.io/orange-ch-cya/aiforselfeducation/builder:latest`，另有 `sha-<commit>` 标签。
-- 服务器侧 `deploy.sh` 先 `docker compose pull builder`，拉不到才回退 `docker compose up -d --build`。
-- 包默认私有：GitHub → Packages → 该 package → Package settings → Change visibility → **Public**；
-  或服务器上 `docker login ghcr.io`（只读 PAT）。仓库本身公开，不需要别的凭证。
-- 拉取失败时也可以指定固定版本：`.env` 里设 `BUILDER_IMAGE=ghcr.io/orange-ch-cya/aiforselfeducation/builder:sha-<commit>`。
-- 预览用的 `nginx:1.27-alpine` 来自 Docker Hub；被墙时 `deploy.sh` 回退
-  `m.daocloud.io/docker.io/library/nginx:1.27-alpine` 并重命名（可用 `PREVIEW_IMAGE_MIRROR` 覆盖）。
+- typst 0.15.1 来自 Alpine `edge/community`（`dl-cdn.alpinelinux.org`，服务器可达）；Dockerfile 在构建时
+  断言版本号，换版本会直接失败。
+- 中文字体：Noto Serif/Sans CJK SC 由 `font-noto-cjk` 提供；「霞鶩文楷」随仓库分发在
+  `server/builder/fonts/LXGWWenKai-Regular.ttf`（OFL 1.1，许可见同目录 `OFL.txt`）。换字体时替换该文件即可。
+- 基础镜像 `alpine:3.20` 来自 Docker Hub；被墙时 `deploy.sh` 回退
+  `m.daocloud.io/docker.io/library/alpine:3.20`（可用 `BASE_IMAGE_MIRROR` 覆盖）。
+- 预览用的 `nginx:1.27-alpine` 同样有回退：`m.daocloud.io/docker.io/library/nginx:1.27-alpine`（`PREVIEW_IMAGE_MIRROR`）。
+
+CI（`.github/workflows/ci.yml`）只做检查（`build` + `qa`），不再构建/推送服务器镜像——目标服务器到 ghcr
+的首个包推送会 `denied`，且 Docker Hub 也不通，与其绕远不如让服务器自己构建。
 
 ## 回滚
 

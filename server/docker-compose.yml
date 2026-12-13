@@ -20,22 +20,12 @@ name: ai-textbook
 
 services:
   builder:
-    # 镜像由 CI 在 main 上构建并推 ghcr.io（ci.yml 的 builder-image job）：
-    # 目标服务器到 GitHub Releases 直连超时，本地 docker build 拿不到 typst 与字体。
-    # 服务器 `docker compose pull builder` 即可；deploy.sh 里 pull 失败才回退 --build。
-    # 覆盖镜像（私有 registry / 本地构建 tag）：在 .env 里设 BUILDER_IMAGE=...
-    image: ${BUILDER_IMAGE:-ghcr.io/orange-ch-cya/aiforselfeducation/builder:latest}
+    # 镜像在服务器本地构建：typst 0.15.1 来自 Alpine edge/community，中文字体走
+    # font-noto-cjk，霞鶩文楷随仓库分发在 builder/fonts/——不依赖 GitHub Releases
+    # 和 Docker Hub（目标服务器两者都不通）。
+    image: ai-textbook-builder:local
     build:
       context: ./builder
-      # typst 官方静态包按架构下载；deploy.sh 会按服务器架构自动导出 TYPST_TARGET。
-      # 手动构建 ARM 服务器时：export TYPST_TARGET=aarch64-unknown-linux-musl，
-      # 并把 TYPST_SHA256 换成 arm 包的 sha256（下面默认值是 x86_64 / 0.15.1）。
-      args:
-        TYPST_TARGET: ${TYPST_TARGET:-x86_64-unknown-linux-musl}
-        TYPST_SHA256: ${TYPST_SHA256:-a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c}
-        WENKAI_SHA256: ${WENKAI_SHA256:-2d73eea94ad808999d90c0000c239a84a33b09d4bc6ab6c5b8bbf1eda8a7fc8b}
-        WENKAI_URL: ${WENKAI_URL:-https://raw.githubusercontent.com/lxgw/LxgwWenKai/v1.530/fonts/TTF/LXGWWenKai-Regular.ttf}
-        GITHUB_PROXY: ${GITHUB_PROXY:-https://gh-proxy.com/}
     restart: unless-stopped
     environment:
       BRANCHES: ${BRANCHES:-main}
