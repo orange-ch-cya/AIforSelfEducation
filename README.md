@@ -11,7 +11,7 @@
 2. 本地：`git clone` → `bash tools/install.sh`（取 `vendor/typst` 与中文字体）→ 领任务 → 写 → 提交分支 → PR。
 3. 闸门：CI 编译通过 + QA 通过 + 1 人 review → 合并 `main`。
 4. 服务器：宿主每 120s `git fetch`，容器每 30s 轮询提交，编译 + QA 后把 PDF 发到预览站（**未部署，未验证**）；失败保留上一版。
-5. 预览：`http://<tailscale-host>:8080/`（只在虚拟内网里可达，不对公网开放）。
+5. 预览：`http://<tailscale-host>:8081/`（只在虚拟内网里可达，不对公网开放）。
 
 ## 名册与轮值
 

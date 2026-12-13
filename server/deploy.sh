@@ -331,7 +331,7 @@ wait_for_first_build() {
 print_summary() {
   local bind port ts_ip
   bind=$(env_value PREVIEW_BIND 127.0.0.1)
-  port=$(env_value PREVIEW_PORT 8080)
+  port=$(env_value PREVIEW_PORT 8081)
   ts_ip=$(tailscale ip -4 2>/dev/null | head -1 || true)
   cat <<EOF
 

@@ -20,8 +20,8 @@ builder 容器（Alpine + typst 0.15.1 + Noto CJK + 霞鶩文楷）
 /srv/ai-learn/server/out              ← status.json + index.html + <branch>/*.pdf + .prev/<branch>/
    │  nginx 只读挂载
    ▼
-preview 容器（容器内 :80）→ 宿主只绑 127.0.0.1:8080（默认）
-   → `tailscale serve --bg 8080` 或绑 tailscale0 的 100.x 地址
+preview 容器（容器内 :80）→ 宿主只绑 127.0.0.1:8081（默认）
+   → `tailscale serve --bg 8081` 或绑 tailscale0 的 100.x 地址
 ```
 
 合并后的可见延迟 ≈ 120s 同步 + 30s 轮询 + 一次构建时间（首次拉字体后通常几十秒）。
@@ -69,14 +69,14 @@ sudo REPO_URL=git@github.com:orange-ch-cya/AIforSelfEducation.git bash /tmp/depl
 
 ```bash
 sudo bash /srv/ai-learn/server/healthcheck.sh          # 期望最后一行：✓ 健康检查全部通过
-curl -s http://127.0.0.1:8080/status.json | python3 -m json.tool | head -40
+curl -s http://127.0.0.1:8081/status.json | python3 -m json.tool | head -40
 ```
 
 ### 暴露给 Tailscale（二选一）
 
 ```bash
 # 方案 A（推荐）：nginx 继续只监听回环，由 tailscale 负责 HTTPS 与鉴权
-sudo tailscale serve --bg 8080
+sudo tailscale serve --bg 8081
 tailscale serve status
 # tailnet 内访问 https://<主机名>.<tailnet>.ts.net/
 
@@ -84,7 +84,7 @@ tailscale serve status
 tailscale ip -4                                  # 记下 100.x.y.z
 sudo sed -i 's/^PREVIEW_BIND=.*/PREVIEW_BIND=100.x.y.z/' /srv/ai-learn/server/.env
 cd /srv/ai-learn/server && sudo docker compose up -d
-# tailnet 内访问 http://100.x.y.z:8080/
+# tailnet 内访问 http://100.x.y.z:8081/
 ```
 
 不要改成 `0.0.0.0`、也不要在云厂商安全组/路由器上做端口映射：预览站**没有登录鉴权**。
@@ -99,7 +99,7 @@ sudo docker compose logs -f builder                 # 构建日志
 sudo docker compose logs -f preview                 # 访问日志
 journalctl -u ai-learn-sync -f                      # 仓库同步日志
 cat out/status.json                                 # 最近一次构建结果
-curl -s http://127.0.0.1:8080/status.json | python3 -m json.tool
+curl -s http://127.0.0.1:8081/status.json | python3 -m json.tool
 
 # 手动触发一次重建（和主循环共用文件锁，不会打架；退出码 0 成功/无变化，1 失败，2 致命）
 sudo docker compose exec builder python3 /app/poll.py --once --force
@@ -159,7 +159,7 @@ sudo mv out/.prev/main out/main                 # 上一版成功产物
 
 | 症状 | 处理 |
 |---|---|
-| 预览打不开 / 502 | `sudo bash /srv/ai-learn/server/healthcheck.sh`；`docker compose ps`；`ss -ltnp \| grep 8080`；确认没改 `PREVIEW_BIND` |
+| 预览打不开 / 502 | `sudo bash /srv/ai-learn/server/healthcheck.sh`；`docker compose ps`；`ss -ltnp \| grep 8081`；确认没改 `PREVIEW_BIND` |
 | builder 有新提交也不重建 | `journalctl -u ai-learn-sync -n 50`；`cat server/out/.sync/last_fetch_epoch`；`sudo git -C /srv/ai-learn log --oneline -3`；`sudo git -C /srv/ai-learn for-each-ref refs/remotes/origin` |
 | 构建失败、预览还是旧的 | 这是设计行为。看 `out/status.json` 的 `error` 和 `ok`，或 `docker compose logs builder --tail 100`；本地跑 `python3 tools/build.py` / `python3 tools/qa.py` 复现 |
 | clone 报 `Permission denied (publickey)` | deploy key 没加到 GitHub 或加到了别的仓库；测：`sudo ssh -i /root/.ssh/ai-learn-deploy-key -o UserKnownHostsFile=/root/.ssh/ai-learn-known_hosts -T git@github.com` |
@@ -176,7 +176,7 @@ sudo mv out/.prev/main out/main                 # 上一版成功产物
 - `branches.<分支>`：`commit` / `commit_short`、`built_at` / `built_epoch`、`ok`、`pages`、`duration_s`、
   `files`（`file` / `pdf` / `pages` / `kb`）、`note`、`error`（失败摘要）、`last_success`（上一版成功信息）
 - 产物：`out/<分支>/...`（PDF 路径镜像 `content/` 目录结构）、`out/.prev/<分支>/`（上一版）
-- 首页：`http://127.0.0.1:8080/`（列出分支、状态、页数、构建时间、PDF 链接）
+- 首页：`http://127.0.0.1:8081/`（列出分支、状态、页数、构建时间、PDF 链接）
 
 ## 未验证项（如实标注）
 

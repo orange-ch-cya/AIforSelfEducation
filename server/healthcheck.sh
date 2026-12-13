@@ -7,7 +7,7 @@
 #   */10 * * * * root bash /srv/ai-learn/server/healthcheck.sh >/var/log/ai-learn-health.log 2>&1 || logger -t ai-learn-health "healthcheck failed"
 #
 # 环境变量（默认值即可；也可写进 server/.env，本脚本会读取）：
-#   PREVIEW_BIND / PREVIEW_PORT  预览监听地址/端口，默认 127.0.0.1 / 8080
+#   PREVIEW_BIND / PREVIEW_PORT  预览监听地址/端口，默认 127.0.0.1 / 8081
 #   MAX_BUILD_AGE   构建状态最大允许年龄（秒），默认 1800；0=跳过
 #   MAX_SYNC_AGE    仓库同步最大允许年龄（秒），默认 900；0=跳过
 #   CHECK_BUILD_OK  最近一次构建必须成功？默认 1；0=跳过
@@ -24,7 +24,7 @@ if [[ -f .env ]]; then
 fi
 
 PREVIEW_BIND=${PREVIEW_BIND:-127.0.0.1}
-PREVIEW_PORT=${PREVIEW_PORT:-8080}
+PREVIEW_PORT=${PREVIEW_PORT:-8081}
 [[ "$PREVIEW_BIND" == "0.0.0.0" ]] && PREVIEW_BIND=127.0.0.1
 OUT_DIR=${OUT_DIR:-$SCRIPT_DIR/out}
 MAX_BUILD_AGE=${MAX_BUILD_AGE:-1800}
