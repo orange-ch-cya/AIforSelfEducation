@@ -35,8 +35,8 @@
 | T07 | `tools/md2typ` 转换器（实验分支，不阻塞写作） | 工具 | `tools/md2typ.py` | — | ready | — |
 | T08 | 角色卡外置：把 `registry.typ` 的 6 个角色抽成可配置 | 设计 | `template/registry.typ` `template/characters/` | T03 | blocked | — |
 | T09 | 术语表首版（20 个词） | 内容 | `content/术语表.typ` | T06 | blocked | — |
-| T11 | 协作脊柱演练 | 演练 | 无（不改正式文件） | T01、T02 | partial：2026-12-13 完成单账号双分支演练（并行 PR、CI、审批门槛、合并、服务器构建到该提交）；真人双账号 review 待邀请接受后补 | lead（主代理） |
-| T12 | M0 第 1 章样张（从方向生产试点） | 内容 | `content/ch01.typ` `project.yaml` | T05、T06 | partial：4 页三节样张已产出，本地 build/QA 通过、PNG 看过；PR 合并与服务器带正文构建验证中 | lead |
+| T11 | 协作脊柱演练 | 演练 | 无（不改正式文件） | T01、T02 | partial：2026-12-13 完成单账号双分支演练（并行 PR、CI、审批门槛、合并、服务器构建到该提交）；2026-12-14 PR #6 合并后服务器自动构建第 1 章样张（4 页，预览 HTTP 200）；真人双账号 review 待邀请接受后补 | lead（主代理） |
+| T12 | M0 第 1 章样张（从方向生产试点） | 内容 | `content/ch01.typ` `project.yaml` | T05、T06 | done：PR #6 合并（`6984d10`）；本地 build 4 页 / QA 7 PASS+1 SKIP / PNG 逐页看过；合并后服务器自动构建 `ch01.pdf` 4 页、`status.json` 记录该提交、预览经 SSH 隧道 HTTP 200；G2 待用户确认，未扩写其他章 | lead |
 
 **T11 验收**：两名贡献者在不同机器上并行改互不重叠的文件 → 各自开 PR → CI 通过 → 互相 review → 当周整合者合并 → 服务器预览出现最新提交。演练可用临时分支和临时文件，结束后清理。
 
