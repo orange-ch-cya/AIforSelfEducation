@@ -330,13 +330,14 @@ forbidden: [template/, blueprint/, content/ 下其他章, assets/fonts]
 - 协作脊柱演练（T11）：两个分支并行改互不重叠文件 → 两个 PR → CI → 合并 → 服务器构建到该提交。因只有一个 GitHub 账号，review 用 `--admin` 代替，真人双账号 review 未验证。
 - 服务器 CH4（Ubuntu 26.04，Docker 29）已部署：只读 deploy key → 宿主 systemd 定时 fetch → builder 轮询 → `git archive` → typst 编译 → 原子发布；`healthcheck.sh` 9 项全绿，SSH 隧道访问 `127.0.0.1:8081` 验证过。镜像在服务器本地构建（ADR 0003）。
 - 内容生产线 M1（2026-12-14）：G2 用户确认（「G2 确认」`m01210`）；G1 来源补足到 **16 条**（src-0002–src-0016 快照 + sha256，`sources/scout-m1.md` 事实笔记）；第 1 章由 4 页样张扩为 **7 页完整章节**（`content/ch01.typ`，`blueprint/ch01.md`，claims C1.1–C1.27，`review/ch01.review.json` + `review/ch01-审阅记录.md`）；本地 `ci_check` 通过、`build.py` 7 页 0 warning、`qa.py` 7 PASS / 1 SKIP、渲染 PNG 逐页看过。
+- 内容生产线 M1.5（2026-12-14 晚）：用户提出「需要第0章agent扫盲」`m01476`，三问确认第 0 章独立成章、放最前、约 5 页、内容为概念+实用习惯+小练习+产品与工具例子，第 1 章保持原样只加交叉引用；G1 来源补到 **22 条**（scout-ch0 补 src-0017–src-0022 快照 + sha256，`sources/scout-ch0.md` 事实笔记）；第 0 章 **6 页**（`content/ch00.typ`，`blueprint/ch00.md`，claims C0.1–C0.23，`review/ch00.review.json` + `review/ch00-审阅记录.md`）；第 1 章导言加交叉引用、正文未改；本地 `ci_check` 通过、`build.py` 2 篇 13 页 0 warning、`qa.py` 7 PASS / 1 SKIP（21 个引用 id）、逐页 PNG 看过。
 - 带真实正文的全链路：M0 样张 PR #6 合并（`6984d10`）→ 服务器自动构建 4 页 `ch01.pdf` 并 HTTP 200；M1 第 1 章 PR #10 合并（`8d1196e`）→ main CI `success`（run 49300079625）→ 服务器自动同步并构建 `ch01.pdf` 7 页 440 KB → `status.json` 记录 `8d1196e259ad` → 预览 `http://127.0.0.1:8081/main/ch01.pdf` HTTP 200、`healthcheck.sh` 9/9 通过（2026-12-14 21:43）。
 - `template/textbook-theme.typ`（1467 行）本机 **0 warning** 编译通过；`tools/install.sh`、`build.py`、`qa.py`、`ci_check.py` 均可用。§7 的引用正确性抽检、版式溢出、页数偏差仍未自动检查（靠人审）。
 
 **未验证**
 
 - 真人双账号协作 / 独立评审：B/C（@siriseesea、@MarkMilk）邀请已发待接受；CODEOWNERS 目前只有 `@orange-ch-cya`；多人协作 2026-12-14 起挂起，待恢复。
-- G1 人抽查 3 条来源链接、M1 人审签字：待用户执行（清单见 `review/ch01-审阅记录.md`）。
+- G1 人抽查 3 条来源链接、M1 / M1.5 人审签字：待用户执行（清单见 `review/ch01-审阅记录.md`、`review/ch00-审阅记录.md`）。
 - Tailscale / 内网穿透：服务器未装 Tailscale，预览只绑回环，靠 SSH 隧道访问；虚拟内网访问未验证。
 - 长时间运行稳定性（builder 守护、宿主同步服务）与并发冲突场景还没经历过真实使用。
 - 第 2–6 章大纲细化与正文：G2 只放行方向、读者定位与第 1 章，第 2–6 章为草案。
@@ -347,7 +348,7 @@ forbidden: [template/, blueprint/, content/ 下其他章, assets/fonts]
 - G3 成稿评审、G4 发布未开始（M2 / M3）。
 - 多人协作挂起中（T01/T11 blocked），恢复前由 C（owner）单人合 PR。
 
-因此当前阶段是 **M1 内容侧完成**：第 1 章 7 页完整章节 + 16 条来源 + 审阅记录已产出并合入 `main`，协作/构建/预览链路可用；待用户人审签字与 G1 抽查后进入 M2。M0/M1 定义见 §10，任务与依赖见 `tasks/BOARD.md`。
+因此当前阶段是 **M1.5 内容侧完成**：第 0 章 6 页入口章 + 第 1 章 7 页完整章节 + 22 条来源 + 两份审阅记录已产出（第 0 章待提交/合并），协作/构建/预览链路可用；待用户人审签字与 G1 抽查后进入 M2。M0/M1 定义见 §10，任务与依赖见 `tasks/BOARD.md`。
 
 ---
 
