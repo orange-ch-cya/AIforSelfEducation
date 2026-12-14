@@ -1,0 +1,62 @@
+{
+  "chapter": 1,
+  "title": "会行动的 AI：Agent 的基本循环",
+  "verdict": "pass",
+  "reviewer": "lead（作者自审 + 机器检查；非独立评审）",
+  "reviewed_at": "2026-12-14",
+  "human_review": {
+    "status": "pending",
+    "by": "用户（人审）",
+    "record": "review/ch01-审阅记录.md",
+    "note": "M1 验收物要求人审记录；本文件只覆盖机器检查与作者自审，用户签字待补"
+  },
+  "checks": {
+    "compile": {
+      "ok": true,
+      "engine": "typst 0.15.1",
+      "warnings": 0,
+      "artifact": "output/ch01.pdf",
+      "pages": 7
+    },
+    "uncited_claims": {
+      "count": 0,
+      "items": [],
+      "note": "blueprint/claims.md C1.1–C1.27 逐条映射；教学假设/归纳/示例已标注层次"
+    },
+    "citation_spotcheck": {
+      "sampled": 16,
+      "wrong": 0,
+      "errors": [],
+      "note": "16 条登记来源全部对照 sources/snapshots/ 与 sources/scout-m1.md 核对；正文引用 src-0002–src-0015 共 14 个 id；摘要外数字（17.9%/57.1% 等）未采用"
+    },
+    "glossary": {
+      "ok": true,
+      "missing": [],
+      "skipped": true,
+      "note": "content/术语表.typ 未建立（FRAMEWORK §7 要求 M2 前建立），qa 规则 6 SKIP"
+    },
+    "figure_missing": {
+      "count": 0,
+      "note": "本章未引用图片资产"
+    },
+    "page_estimate": {
+      "expected": 7,
+      "actual": 7,
+      "note": "syllabus 目标 7–8 页；±0 页"
+    },
+    "pedagogy": {
+      "ok": true,
+      "notes": [
+        "三节均以 section-intro-panel（情景 + 讨论问题 + 本节聚焦）开场",
+        "3 个例题 + 1 个探究·实践 + 3 判断 2 选择，练习有参考答案",
+        "章末有小结、延伸阅读、本章自评",
+        "版式：第 4 页末与第 7 页留白属节间/章末自然留白，可接受"
+      ]
+    }
+  },
+  "notes": [
+    "机器检查（qa.py）：7 PASS / 0 FAIL / 1 SKIP；ci_check 通过；build 0 warning",
+    "渲染 PNG 逐页人工看过：无溢出、无缺字、表格与脚注正常",
+    "待补：用户逐页审阅 + G1 抽查 3 条来源链接 + 人审签字"
+  ]
+}
