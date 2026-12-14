@@ -1,0 +1,63 @@
+{
+  "chapter": 0,
+  "title": "Agent 扫盲：大模型、提示词与工具",
+  "verdict": "pass",
+  "reviewer": "lead（作者自审 + 机器检查；非独立评审）",
+  "reviewed_at": "2026-12-14",
+  "human_review": {
+    "status": "pending",
+    "by": "用户（人审）",
+    "record": "review/ch00-审阅记录.md",
+    "note": "M1.5 验收物要求人审记录；本文件只覆盖机器检查与作者自审，用户签字待补"
+  },
+  "checks": {
+    "compile": {
+      "ok": true,
+      "engine": "typst 0.15.1",
+      "warnings": 0,
+      "artifact": "output/ch00.pdf",
+      "pages": 6
+    },
+    "uncited_claims": {
+      "count": 0,
+      "items": [],
+      "note": "blueprint/claims.md C0.1–C0.23 逐条映射；教学假设/归纳/示例/安排已标注层次"
+    },
+    "citation_spotcheck": {
+      "sampled": 13,
+      "wrong": 0,
+      "errors": [],
+      "note": "第 0 章正文引用 13 个 id（src-0005/0006/0007/0008/0011/0014/0016/0017–0022）；逐条对照 sources/snapshots/ 与 sources/scout-ch0.md 核对；摘要外细节（如 GPT-3 少样本、幻觉综述定义）未采用，改用可核实来源"
+    },
+    "glossary": {
+      "ok": true,
+      "missing": [],
+      "skipped": true,
+      "note": "content/术语表.typ 未建立（M2 前补），qa 规则 6 SKIP；章末已附 7 词名词速查表"
+    },
+    "figure_missing": {
+      "count": 0,
+      "note": "本章未引用图片资产"
+    },
+    "page_estimate": {
+      "expected": 6,
+      "actual": 6,
+      "note": "syllabus 目标 5–6 页；实测 6 页，+0"
+    },
+    "pedagogy": {
+      "ok": true,
+      "notes": [
+        "三节均以 section-intro-panel（情景 + 讨论问题 + 本节聚焦）开场",
+        "3 个例题 + 1 个探究·实践 + 3 判断 2 选择，练习有参考答案",
+        "章末有小结、延伸阅读、本章自评；§3 末有名词速查表",
+        "零基础入口：不含需要编程或数学前置的内容；不重复第 1 章的循环内部与适用边界"
+      ]
+    }
+  },
+  "notes": [
+    "机器检查（qa.py）：7 PASS / 0 FAIL / 1 SKIP；ci_check 通过（22 条来源/快照）；build 0 warning",
+    "渲染 PNG 逐页人工看过：6 页排满，无溢出、无缺字，表格与脚注正常",
+    "第 1 章仅在章导言增加一句交叉引用，其余未改",
+    "待补：用户逐页审阅 + G1 抽查 3 条来源链接 + 人审签字"
+  ]
+}
