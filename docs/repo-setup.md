@@ -11,12 +11,12 @@
 
 > 2026-12-13 实机结果：保护已启用（必须 PR、1 approval、`build` 检查、禁 force push；`enforce_admins=false`，owner 可用 `--admin` 绕过）；
 > CI 首推/PR 成功/PR 失败/重新触发四种路径都跑过；服务器只读 deploy key 已加、部署完成（`healthcheck.sh` 9 项绿）；
-> B/C 邀请已发、待接受，真人双账号 review 与 CODEOWNERS 生效尚未验证。
+> B/C 邀请已发、待接受，真人双账号 review 与 CODEOWNERS 生效尚未验证；2026-12-14 起多人协作挂起，邀请保留未撤回，恢复后再接受并验证。
 
 做完后应达到的状态（末节有逐项核对表）：
 
 - [x] 公开仓库 `orange-ch-cya/AIforSelfEducation`，`main` 上有提交（2026-12-13 由 Private 转 Public，见 ADR 0003）；
-- [ ] B/C（@siriseesea、@MarkMilk）邀请已发，待对方接受；
+- [ ] B/C（@siriseesea、@MarkMilk）邀请已发，待对方接受（2026-12-14 起多人协作挂起，保留未撤回）；
 - [x] 5 个 `status:` + 5 个 `type:` + 6 个 `role:` 共 16 个标签齐全（2026-12-13）；
 - [x] `main` 禁止直推、PR 需 1 个 approval 且 `build` 检查通过（2026-12-13 转公开后启用；`enforce_admins=false` 是过渡设置，A/B 接受邀请后改 `true`）；
 - [x] Actions 里 `ci` 跑过且 job `build` 绿（首推 36s；PR 成功/失败/重新触发也都验证过）；

@@ -7,6 +7,8 @@
 剩下：B/C（@siriseesea、@MarkMilk）接受邀请、接受后把 `enforce_admins` 收紧为 `true` —— 逐步清单见
 [`docs/repo-setup.md`](docs/repo-setup.md)；服务器已部署，见 [`server/README.md`](server/README.md)。
 
+> 多人协作自 2026-12-14 起挂起（见 [`tasks/BOARD.md`](tasks/BOARD.md)）：B/C 邀请未撤回，恢复后再做上面两步；挂起期间单人开发仍走 PR + CI，合并由 owner 执行。
+
 ```bash
 # 认证（二选一）：装了 gh 且已登录 → gh auth setup-git；没有 gh → 用 PAT 当 HTTPS 密码
 gh auth setup-git

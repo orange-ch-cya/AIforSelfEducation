@@ -7,6 +7,8 @@
 
 每人一台机器，一台常驻小服务器（Docker）。
 
+> **2026-12-14 起多人协作挂起**：B/C 邀请保留未撤回，轮值、真人双账号 review 暂停，当前由 C（@orange-ch-cya）单人推进；流程其余不变，详见 [tasks/BOARD.md](tasks/BOARD.md)。
+
 1. 仓库：GitHub 公开仓库 `orange-ch-cya/AIforSelfEducation`（2026-12-13 已创建并推送；`main` 分支保护已开，owner 过渡期可用 `--admin` 绕过；B/C 邀请待接受，见 [docs/repo-setup.md](docs/repo-setup.md)）。
 2. 本地：`git clone` → `bash tools/install.sh`（取 `vendor/typst` 与中文字体）→ 领任务 → 写 → 提交分支 → PR。
 3. 闸门：CI 编译通过 + QA 通过 + 1 人 review → 合并 `main`。
@@ -21,7 +23,7 @@
 | B | 小黑 | @MarkMilk |
 | C | 橙子姐姐 | @orange-ch-cya（仓库 owner） |
 
-第 1 周轮值整合者：**A=siriseesea**（裁决分歧、合并 PR、保证 `main` 可编译）；之后按 A→B→C 轮换，实际值以 [tasks/BOARD.md](tasks/BOARD.md) 为准。
+第 1 周轮值整合者：**A=siriseesea**（裁决分歧、合并 PR、保证 `main` 可编译）；之后按 A→B→C 轮换，实际值以 [tasks/BOARD.md](tasks/BOARD.md) 为准。2026-12-14 起多人协作挂起，轮值暂停，由 C（@orange-ch-cya）单人合并；恢复后按原轮值。
 
 ## 目录
 
@@ -71,7 +73,7 @@ python3 tools/build.py --include-drafts
 
 ## 已知限制（别当成已做到）
 
-- **协作链路已演练（单账号）**：公开仓库 `orange-ch-cya/AIforSelfEducation`，`main` 已开分支保护（PR + 1 approval + `build` 检查 + 禁 force push；`enforce_admins=false`，owner 仍可 `--admin` 绕过）。2026-12-13 用两个分支并行 PR 演练过「CI → 审批门槛 → 合并 → 服务器构建到该提交」；B/C（@siriseesea、@MarkMilk）邀请待接受，真人双账号 review 未验证（见 `docs/repo-setup.md`）。
+- **协作链路已演练（单账号）**：公开仓库 `orange-ch-cya/AIforSelfEducation`，`main` 已开分支保护（PR + 1 approval + `build` 检查 + 禁 force push；`enforce_admins=false`，owner 仍可 `--admin` 绕过）。2026-12-13 用两个分支并行 PR 演练过「CI → 审批门槛 → 合并 → 服务器构建到该提交」；B/C（@siriseesea、@MarkMilk）邀请待接受，真人双账号 review 未验证（见 `docs/repo-setup.md`）。**2026-12-14 起多人协作挂起**：邀请保留未撤回，轮值/双账号 review 暂停，由 C（@orange-ch-cya）单人合并。
 - **服务器已部署**：CH4（Ubuntu 26.04）上「只读 sync → builder → nginx 预览」跑通，`healthcheck.sh` 9 项全绿；预览只绑 `127.0.0.1:8081`（未装 Tailscale，目前只能 SSH 隧道看）。2026-12-14 起预览已有第 1 章样张（4 页，`/main/ch01.pdf`），PR #6 合并后由服务器自动构建。
 - **CI 已验证**：`main` 推送、PR 成功、PR 失败（故意编译错）、重新触发四种路径都跑过；带缓存单次约 30–40s。
 - **`content/` 现有第 1 章样张**（`content/ch01.typ`，4 页，来源 src-0002–0007）与 `_smoke.typ` 模板样例；`blueprint/syllabus.md` 是 M0 临时大纲（G2 待用户确认），来源 7 条 < 15 条，M1 前补足。`tools/qa.py` 已能查正文结构/占位词/引用登记/术语/绝对路径/正文长度，但 FRAMEWORK §7 的引用正确性抽检、版式溢出、页数偏差仍靠人审。详见 FRAMEWORK §13。
