@@ -72,8 +72,8 @@ python3 tools/build.py --include-drafts
 ## 已知限制（别当成已做到）
 
 - **协作链路已演练（单账号）**：公开仓库 `orange-ch-cya/AIforSelfEducation`，`main` 已开分支保护（PR + 1 approval + `build` 检查 + 禁 force push；`enforce_admins=false`，owner 仍可 `--admin` 绕过）。2026-12-13 用两个分支并行 PR 演练过「CI → 审批门槛 → 合并 → 服务器构建到该提交」；B/C（@siriseesea、@MarkMilk）邀请待接受，真人双账号 review 未验证（见 `docs/repo-setup.md`）。
-- **服务器已部署**：CH4（Ubuntu 26.04）上「只读 sync → builder → nginx 预览」跑通，`healthcheck.sh` 9 项全绿；预览只绑 `127.0.0.1:8081`（未装 Tailscale，目前只能 SSH 隧道看）。`content/` 无正文，所以当前预览是空页，**带正文的构建待 M1**。
+- **服务器已部署**：CH4（Ubuntu 26.04）上「只读 sync → builder → nginx 预览」跑通，`healthcheck.sh` 9 项全绿；预览只绑 `127.0.0.1:8081`（未装 Tailscale，目前只能 SSH 隧道看）。2026-12-14 起预览已有第 1 章样张（4 页，`/main/ch01.pdf`），PR #6 合并后由服务器自动构建。
 - **CI 已验证**：`main` 推送、PR 成功、PR 失败（故意编译错）、重新触发四种路径都跑过；带缓存单次约 30–40s。
-- **`content/` 还没有真实章节**，只有 `_smoke.typ` 样张；`tools/qa.py` 已能查正文结构/占位词/引用登记/术语/绝对路径/正文长度，但 FRAMEWORK §7 的引用正确性抽检、版式溢出、页数偏差仍靠人审。详见 FRAMEWORK §13。
+- **`content/` 现有第 1 章样张**（`content/ch01.typ`，4 页，来源 src-0002–0007）与 `_smoke.typ` 模板样例；`blueprint/syllabus.md` 是 M0 临时大纲（G2 待用户确认），来源 7 条 < 15 条，M1 前补足。`tools/qa.py` 已能查正文结构/占位词/引用登记/术语/绝对路径/正文长度，但 FRAMEWORK §7 的引用正确性抽检、版式溢出、页数偏差仍靠人审。详见 FRAMEWORK §13。
 - 楷体用的是标准版霞鹜文楷，它在 Typst 里的家族名是「霞鶩文楷」（繁体名，见 `textbook-theme.typ` 注释），别改成英文名。
 - 样张里公式框/例题框的标题与边框有轻微压线，换了字体后的副作用，归 T03。

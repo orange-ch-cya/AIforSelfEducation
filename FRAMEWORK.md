@@ -329,12 +329,13 @@ forbidden: [template/, blueprint/, content/ 下其他章, assets/fonts]
 - CI（`.github/workflows/ci.yml`）已验证四种路径：`main` 首推、PR 成功、PR 编译失败（负向测试被 `build` 拦，PR 卡在 `REVIEW_REQUIRED`）、PR 重新触发；单次 30–40s。
 - 协作脊柱演练（T11）：两个分支并行改互不重叠文件 → 两个 PR → CI → 合并 → 服务器构建到该提交。因只有一个 GitHub 账号，review 用 `--admin` 代替，真人双账号 review 未验证。
 - 服务器 CH4（Ubuntu 26.04，Docker 29）已部署：只读 deploy key → 宿主 systemd 定时 fetch → builder 轮询 → `git archive` → typst 编译 → 原子发布；`healthcheck.sh` 9 项全绿，SSH 隧道访问 `127.0.0.1:8081` 验证过。镜像在服务器本地构建（ADR 0003）。
+- 带真实正文的全链路（2026-12-14）：第 1 章样张 PR #6 合并（`6984d10`）→ `main` CI success（run 49295829280）→ 服务器自动同步并构建 `ch01.pdf`（4 页，270 KB）→ `status.json` 记录该提交 → 经 SSH 隧道访问 `/main/ch01.pdf` HTTP 200、4 页；`healthcheck.sh` 9 项全绿。
 - 第 1 章样张（M0 内容侧）：方向「AI Agent 基础：从对话到会行动的助手」（`project.yaml`）；`blueprint/syllabus.md` 临时大纲 + `blueprint/claims.md` 13 条断言；`content/ch01.typ` 4 页三节；来源 src-0002–0007 已登记并带快照与 sha256；本机 `build.py` 出 4 页、`qa.py` 7 PASS/1 SKIP（术语表按约定跳过）、`ci_check.py` 通过；渲染 PNG 逐页看过。
 - `template/textbook-theme.typ`（1467 行）本机 **0 warning** 编译通过；`tools/install.sh`、`build.py`、`qa.py`、`ci_check.py` 均可用。§7 的引用正确性抽检、版式溢出、页数偏差仍未自动检查。
 
 **未验证**
 
-- 带真实正文的服务器构建与预览：第 1 章样张本地 build/QA 已过；合并后服务器构建与预览验证结果记入 T11/T12。
+- 带正文时 CI 仍带 `--allow-empty` 开关：本次 PR/main 有正文所以确实真编译过，但开关本身还没删；M1 落第一篇后删掉再验。
 - 真人双账号协作：B/C（@siriseesea、@MarkMilk）邀请已发待接受；CODEOWNERS 目前只有 `@orange-ch-cya`，多人 review 未演练。
 - Tailscale / 内网穿透：服务器未装 Tailscale，预览只绑回环，靠 SSH 隧道访问；虚拟内网访问未验证。
 - 长时间运行稳定性（builder 守护、宿主同步服务）与并发冲突场景还没经历过真实使用。
