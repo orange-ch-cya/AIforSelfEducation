@@ -63,13 +63,12 @@ jobs:
       - name: 仓库不变量检查
         run: python3 tools/ci_check.py
 
-      # M1（第一篇正文）之前 content/ 里没有正文：--allow-empty 让空内容放行并打印醒目提示。
-      # M1 起必须去掉 --allow-empty，让空内容直接失败。
+      # M1 起 content/ 已落正文：不再使用 --allow-empty，空内容/质量不达标直接失败。
       - name: 构建 PDF/PNG
-        run: python3 tools/build.py --allow-empty
+        run: python3 tools/build.py
 
       - name: 内容质量检查
-        run: python3 tools/qa.py --allow-empty
+        run: python3 tools/qa.py
 
       # 构建/QA 失败时也上传已有产物，方便看是哪一页出的问题。
       - name: 上传产物（PDF 与 PNG）

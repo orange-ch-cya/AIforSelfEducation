@@ -55,7 +55,7 @@ Typst 用 `vendor/typst`（Linux x86_64，v0.15.1）。`vendor/` **不提交进�
 - Reviewer 看四件事：能不能编译、有没有事实硬伤、教学顺序对不对、术语是否与术语表一致。
 - review 只报不直接改别人分支；小修由作者改。例外：整合者合并**文档类 PR**时可直接修错别字并注明。
 - CI 红了先修，不要先合并再修（`main` 必须永远可编译）。
-- CI 配置顺序跑：`tools/ci_check.py`（必需文件、registry JSON 与快照哈希、禁用路径、正文 import 路径）→ `tools/build.py --allow-empty` → `tools/qa.py --allow-empty` → 上传预览 PDF。`--allow-empty` 只给 M1（第一篇正文）之前用，M1 落地后必须去掉。CI **尚未在 GitHub 上实际跑过**；FRAMEWORK §7 的引用正确性抽检、版式溢出、页数偏差仍靠人审。
+- CI 配置顺序跑：`tools/ci_check.py`（必需文件、registry JSON 与快照哈希、禁用路径、正文 import 路径）→ `tools/build.py` → `tools/qa.py` → 上传预览 PDF。M1 起已去掉 `--allow-empty`，空内容/质量不达标会直接失败。CI 已在 GitHub 实跑通过（PR/main，2026-12-14）；FRAMEWORK §7 的引用正确性抽检、版式溢出、页数偏差仍靠人审。
 
 ## 资产规则
 
