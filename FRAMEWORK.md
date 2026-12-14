@@ -330,7 +330,7 @@ forbidden: [template/, blueprint/, content/ 下其他章, assets/fonts]
 - 协作脊柱演练（T11）：两个分支并行改互不重叠文件 → 两个 PR → CI → 合并 → 服务器构建到该提交。因只有一个 GitHub 账号，review 用 `--admin` 代替，真人双账号 review 未验证。
 - 服务器 CH4（Ubuntu 26.04，Docker 29）已部署：只读 deploy key → 宿主 systemd 定时 fetch → builder 轮询 → `git archive` → typst 编译 → 原子发布；`healthcheck.sh` 9 项全绿，SSH 隧道访问 `127.0.0.1:8081` 验证过。镜像在服务器本地构建（ADR 0003）。
 - 内容生产线 M1（2026-12-14）：G2 用户确认（「G2 确认」`m01210`）；G1 来源补足到 **16 条**（src-0002–src-0016 快照 + sha256，`sources/scout-m1.md` 事实笔记）；第 1 章由 4 页样张扩为 **7 页完整章节**（`content/ch01.typ`，`blueprint/ch01.md`，claims C1.1–C1.27，`review/ch01.review.json` + `review/ch01-审阅记录.md`）；本地 `ci_check` 通过、`build.py` 7 页 0 warning、`qa.py` 7 PASS / 1 SKIP、渲染 PNG 逐页看过。
-- 带真实正文的全链路：M0 样张 PR #6 合并（`6984d10`）→ 服务器自动构建 4 页 `ch01.pdf` 并 HTTP 200；M1 第 1 章合并后服务器自动构建 7 页 `ch01.pdf`、`status.json` 记录该提交、预览 HTTP 200（详见 PR/`review/ch01-审阅记录.md`）。
+- 带真实正文的全链路：M0 样张 PR #6 合并（`6984d10`）→ 服务器自动构建 4 页 `ch01.pdf` 并 HTTP 200；M1 第 1 章 PR #10 合并（`8d1196e`）→ main CI `success`（run 49300079625）→ 服务器自动同步并构建 `ch01.pdf` 7 页 440 KB → `status.json` 记录 `8d1196e259ad` → 预览 `http://127.0.0.1:8081/main/ch01.pdf` HTTP 200、`healthcheck.sh` 9/9 通过（2026-12-14 21:43）。
 - `template/textbook-theme.typ`（1467 行）本机 **0 warning** 编译通过；`tools/install.sh`、`build.py`、`qa.py`、`ci_check.py` 均可用。§7 的引用正确性抽检、版式溢出、页数偏差仍未自动检查（靠人审）。
 
 **未验证**
