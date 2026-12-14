@@ -1,6 +1,6 @@
 # AI-learn 生产框架（设计稿 v0.1）
 
-> 状态：**设计稿 v0.1**。模板已在本机 0 warning 编译通过（`output/smoke.pdf`，PNG 人工看过版式）；协作层文档已落地（README / CONTRIBUTING / AGENTS / server），GitHub 仓库、CI、服务器部署已于 2026-12-13 实机跑通——见 §13「当前实现状态」。
+> 状态：**设计稿 v0.1**。模板已在本机 0 warning 编译通过（`output/smoke.pdf`，PNG 人工看过版式）；协作层文档已落地（README / CONTRIBUTING / AGENTS / server），GitHub 仓库、CI、服务器部署已于 2026-12-13 实机跑通，第 1 章 4 页样张于 2026-12-14 产出——见 §13「当前实现状态」。
 > 与本文有出入时，以 `decisions/` 下的 ADR 为准。ADR 0001：v0 阶段正文**直接写 Typst**。ADR 0002（内容契约 v0）：Markdown 中间层冻结到 `md2typ` 实验；组件白名单唯一事实源 = §4.4。
 
 ---
@@ -319,9 +319,9 @@ forbidden: [template/, blueprint/, content/ 下其他章, assets/fonts]
 
 ---
 
-## 13. 当前实现状态（2026-12-13）
+## 13. 当前实现状态（2026-12-14）
 
-截至 2026-12-13，能用「已做 / 未验证 / 未做」三栏说清，不夸大：
+截至 2026-12-14，能用「已做 / 未验证 / 未做」三栏说清，不夸大：
 
 **已做（实机验证）**
 
@@ -329,22 +329,23 @@ forbidden: [template/, blueprint/, content/ 下其他章, assets/fonts]
 - CI（`.github/workflows/ci.yml`）已验证四种路径：`main` 首推、PR 成功、PR 编译失败（负向测试被 `build` 拦，PR 卡在 `REVIEW_REQUIRED`）、PR 重新触发；单次 30–40s。
 - 协作脊柱演练（T11）：两个分支并行改互不重叠文件 → 两个 PR → CI → 合并 → 服务器构建到该提交。因只有一个 GitHub 账号，review 用 `--admin` 代替，真人双账号 review 未验证。
 - 服务器 CH4（Ubuntu 26.04，Docker 29）已部署：只读 deploy key → 宿主 systemd 定时 fetch → builder 轮询 → `git archive` → typst 编译 → 原子发布；`healthcheck.sh` 9 项全绿，SSH 隧道访问 `127.0.0.1:8081` 验证过。镜像在服务器本地构建（ADR 0003）。
+- 第 1 章样张（M0 内容侧）：方向「AI Agent 基础：从对话到会行动的助手」（`project.yaml`）；`blueprint/syllabus.md` 临时大纲 + `blueprint/claims.md` 13 条断言；`content/ch01.typ` 4 页三节；来源 src-0002–0007 已登记并带快照与 sha256；本机 `build.py` 出 4 页、`qa.py` 7 PASS/1 SKIP（术语表按约定跳过）、`ci_check.py` 通过；渲染 PNG 逐页看过。
 - `template/textbook-theme.typ`（1467 行）本机 **0 warning** 编译通过；`tools/install.sh`、`build.py`、`qa.py`、`ci_check.py` 均可用。§7 的引用正确性抽检、版式溢出、页数偏差仍未自动检查。
 
 **未验证**
 
-- 带真实正文的构建：CI 与服务器目前都只跑过「空内容放行」路径（`--allow-empty`）；M1 落第一篇后要删掉该开关再验。
+- 带真实正文的服务器构建与预览：第 1 章样张本地 build/QA 已过；合并后服务器构建与预览验证结果记入 T11/T12。
 - 真人双账号协作：B/C（@siriseesea、@MarkMilk）邀请已发待接受；CODEOWNERS 目前只有 `@orange-ch-cya`，多人 review 未演练。
 - Tailscale / 内网穿透：服务器未装 Tailscale，预览只绑回环，靠 SSH 隧道访问；虚拟内网访问未验证。
 - 长时间运行稳定性（builder 守护、宿主同步服务）与并发冲突场景还没经历过真实使用。
+- G2 正式放行：`blueprint/syllabus.md` 是 M0 临时大纲，用户尚未逐项确认；目前只写第 1 章样张，未扩写其他章。
 
 **未做**
 
-- `tools/md2typ.py`、`tools/ingest.py`、`tools/review.py`、引用检查脚本都还未写。
-- `content/` 下没有真实章节（只有 `_smoke.typ` 模板样例），`project.yaml`、`blueprint/`、术语表、角色卡外置（T08）均未开始。
-- G0–G4 闸门全部未过：无立项确认、无源清单、无大纲、无成稿、无发布。
+- `tools/md2typ.py`、`tools/ingest.py`、`tools/review.py`、抓取脚本都还未写；术语表、角色卡外置（T08）未开始。
+- G3 成稿评审、G4 发布未开始；G1 来源 7 条 < 15 条，M1 前需补足。
 
-因此当前阶段是 **M0 收尾**：协作/构建/预览链路已通，下一步进入「从方向生产」（M1 第一篇）。M0 定义见 §10，任务与依赖见 `tasks/BOARD.md`。
+因此当前阶段是 **M0 内容侧已出样张**：协作/构建/预览链路与首章样张已通，下一步进入「从方向生产」（M1 第一篇）。M0 定义见 §10，任务与依赖见 `tasks/BOARD.md`。
 
 ---
 
