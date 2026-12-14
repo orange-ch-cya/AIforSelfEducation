@@ -2,7 +2,7 @@
 
 > GitHub Issue 是事实源，本表是索引。GitHub 仓库建好前（T01），本表就是唯一事实源；认领后两边都更新。
 
-当前阶段：**M0 打通** —— ① 4 页真实章节 ② `md2typ` 实验转换器 ③ 服务器构建出预览（定义见 [FRAMEWORK.md](../FRAMEWORK.md) §10）。
+当前阶段：**M1 第 1 章完整章节** —— 第 1 章已扩为 7 页（`content/ch01.typ`）、来源 16 条、审阅记录 `review/ch01-审阅记录.md`；待用户人审签字与 G1 抽查 3 条后进入 M2。M0 已打通（4 页样张 + 服务器预览）；定义见 [FRAMEWORK.md](../FRAMEWORK.md) §10。
 
 > **多人协作：已挂起（2026-12-14 用户指示）**。B/C 邀请保留未撤回；真人双账号 review、轮值交接、CODEOWNERS 生效等暂停推进，不阻塞单人开发。恢复时按 [docs/repo-setup.md](../docs/repo-setup.md) 继续并收紧 `enforce_admins`。挂起期间仍走「分支 → PR → CI → 合并」，合并由 owner 执行。
 
@@ -31,16 +31,17 @@
 | ID | 任务 | 角色 | 写入范围 | 依赖 | 状态 | 负责人 |
 |---|---|---|---|---|---|---|
 | T01 | 建 GitHub 仓库 `orange-ch-cya/AIforSelfEducation`、邀请三人、开分支保护 | 运维 | 无（外部） | — | blocked（挂起）：仓库已建（2026-12-13）并转公开（为启用分支保护，ADR 0003）、16 标签已建、保护已启用（strict `build` + 1 review，admin 可绕过）、服务器只读 deploy key 已加；B/C 邀请待接受、真人双账号 review 未验证；2026-12-14 起多人协作挂起，邀请未撤回，恢复后再接受 | lead |
-| T02 | 服务器部署构建/预览栈，跑通自动编译 | 运维 | `server/` | T01 | done：2026-12-13 部署完成，`healthcheck.sh` 9 项全绿（预览 `127.0.0.1:8081`，Tailscale 未装）；带正文构建待 M1 | lead |
+| T02 | 服务器部署构建/预览栈，跑通自动编译 | 运维 | `server/` | T01 | done：2026-12-13 部署完成，`healthcheck.sh` 9 项全绿（预览 `127.0.0.1:8081`，Tailscale 未装）；带正文构建已验证（M0 4 页、M1 7 页） | lead |
 | T03 | 模板样张定稿：修标题压线，补 4 页样张 | 设计 | `template/` `content/_smoke.typ` | — | ready | — |
 | T04 | `tools/build.py` + `tools/qa.py` + `tools/ci_check.py` | 工具 | `tools/` | — | partial：build/ci_check 可用，qa 覆盖结构/引用登记/术语等 8 项；§7 的引用正确性、版式溢出、页数偏差未实现 | — |
-| T05 | 来源登记格式 `sources/registry.jsonl` + 抓取脚本 | Scout | `sources/` `tools/fetch_src.py` | — | partial：registry 已登记 src-0002–0007（6 条，带快照与 sha256，ci_check 校验通过）；抓取脚本未写 | lead |
-| T06 | 第 1 章大纲 + 断言表（G2 闸门，需人类批准） | 架构 | `blueprint/` | T05 | partial：`syllabus.md`（M0 临时大纲，含 6 章草案）+ `claims.md`（C1.1–C1.13）已写；G2 待用户确认，未扩写其他章 | lead |
+| T05 | 来源登记格式 `sources/registry.jsonl` + 抓取脚本 | Scout | `sources/` `tools/fetch_src.py` | — | partial：registry 已登记 **16 条**（src-0002–0016，全部带快照与 sha256，`ci_check` 通过；scout-m1 补 9 条 + `sources/scout-m1.md`）；抓取脚本未写 | lead |
+| T06 | 第 1 章大纲 + 断言表（G2 闸门，需人类批准） | 架构 | `blueprint/` | T05 | done：G2 用户 2026-12-14 确认（「G2 确认」`m01210`）；`syllabus.md` 已记录放行与来源 16 条；`claims.md` C1.1–C1.27；`blueprint/ch01.md` 写作计划；第 2–6 章仅保留草案待 M2 | lead |
 | T07 | `tools/md2typ` 转换器（实验分支，不阻塞写作） | 工具 | `tools/md2typ.py` | — | ready | — |
 | T08 | 角色卡外置：把 `registry.typ` 的 6 个角色抽成可配置 | 设计 | `template/registry.typ` `template/characters/` | T03 | blocked | — |
 | T09 | 术语表首版（20 个词） | 内容 | `content/术语表.typ` | T06 | blocked | — |
 | T11 | 协作脊柱演练 | 演练 | 无（不改正式文件） | T01、T02 | blocked（挂起）：2026-12-13 完成单账号双分支演练（并行 PR、CI、审批门槛、合并、服务器构建到该提交）；2026-12-14 PR #6 合并后服务器自动构建第 1 章样张（4 页，预览 HTTP 200）；真人双账号 review 待邀请接受后补；2026-12-14 起多人协作挂起，恢复后补 | lead（主代理） |
-| T12 | M0 第 1 章样张（从方向生产试点） | 内容 | `content/ch01.typ` `project.yaml` | T05、T06 | done：PR #6 合并（`6984d10`）；本地 build 4 页 / QA 7 PASS+1 SKIP / PNG 逐页看过；合并后服务器自动构建 `ch01.pdf` 4 页、`status.json` 记录该提交、预览经 SSH 隧道 HTTP 200；G2 待用户确认，未扩写其他章 | lead |
+| T12 | M0 第 1 章样张（从方向生产试点） | 内容 | `content/ch01.typ` `project.yaml` | T05、T06 | done：PR #6 合并（`6984d10`）；本地 build 4 页 / QA 7 PASS+1 SKIP / PNG 逐页看过；合并后服务器自动构建 `ch01.pdf` 4 页、`status.json` 记录该提交、预览经 SSH 隧道 HTTP 200 | lead |
+| T13 | M1 第 1 章完整章节：扩写 7 页 + 来源 16 条 + 审阅记录 | 内容 | `content/ch01.typ` `blueprint/` `review/` `.github/workflows/ci.yml` | T05、T06 | done：Issue #9；7 页 / QA 7 PASS+1 SKIP / `ci_check` 通过 / CI 去掉 `--allow-empty`；来源 16 条；人审签字与 G1 抽查待用户；PR 与本轮合并后回填 | lead |
 
 **T11 验收**：两名贡献者在不同机器上并行改互不重叠的文件 → 各自开 PR → CI 通过 → 互相 review → 当周整合者合并 → 服务器预览出现最新提交。演练可用临时分支和临时文件，结束后清理。
 
