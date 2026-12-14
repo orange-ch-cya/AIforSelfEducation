@@ -50,6 +50,7 @@ CITE_PATTERNS = (
     re.compile(r"\[\^(src-\d{4})\]"),                # 中间层 Markdown 写法，v0 预留
     re.compile(r"@(src-\d{4})\b"),                    # Typst 引用 @src-0001
     re.compile(r"#cite\(\s*<\s*(src-\d{4})\s*>"),      # Typst #cite(<src-0001>)
+    re.compile(r"<(src-\d{4})>"),                    # Typst 脚注标签 <src-0001>
 )
 GLOSSARY_ITEM = re.compile(r"^\s*[-*+]\s+(.+?)\s*[：:]\s*\S")
 GLOSSARY_CALL = re.compile(r'#term\(\s*"([^"]+)"')
@@ -313,7 +314,7 @@ def check_citations(files: list[Path]) -> None:
         refs.update(extract_citations(read_text(path)))
     if not refs:
         add("SKIP", "引用断言",
-            "正文 0 处 `[^src-NNNN]`/`@src-NNNN`/`#cite(<src-NNNN>)`；"
+            "正文 0 处 `[^src-NNNN]`/`@src-NNNN`/`#cite(<src-NNNN>)`/`<src-NNNN>` 标签；"
             "v0 直写 Typst 尚未接入引用，按约定跳过（M1 起必须接 sources/registry.jsonl）")
         return
     ids, err = load_registry_ids()

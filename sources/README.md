@@ -3,7 +3,7 @@
 正文里每个事实句都要能追到这里的某一行。格式 JSON Lines，一行一条：
 
 ```json
-{"id":"src-0001","title":"AI-Xue 项目仓库","url":"https://github.com/aporiafox/AI-Xue","fetched_at":"2026-12-13","sha256":"<快照文件哈希>","kind":"repo","used_in":["blueprint/ch01.md","content/ch01/*.typ"]}
+{"id":"src-0001","title":"AI-Xue 项目仓库","url":"https://github.com/aporiafox/AI-Xue","fetched_at":"2026-12-13","sha256":"<快照文件哈希>","kind":"repo","snapshot":"snapshots/src-0001.md","used_in":["blueprint/ch01.md","content/ch01.typ"]}
 ```
 
 | 字段 | 说明 |
@@ -14,9 +14,10 @@
 | `fetched_at` | 抓取日期（快照时间） |
 | `sha256` | 快照文件的内容哈希；正文引用的是快照，不是活链接 |
 | `kind` | `repo` `paper` `doc` `news` `book` `video` `other` |
+| `snapshot` | 快照文件相对路径，如 `snapshots/src-0002.md`；`tools/ci_check.py` 按此校验 |
 | `used_in` | 用到它的文件，方便反查 |
 
-快照放 `sources/snapshots/src-0001.txt`（网页转纯文本，或 PDF 原件），大文件走 LFS 或压缩。
+快照放 `sources/snapshots/src-NNNN.md`（网页转纯文本；PDF 原件用 `.pdf`），`registry.jsonl` 的 `snapshot` 字段写相对路径；大文件走 LFS 或压缩。
 
 规则：
 

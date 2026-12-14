@@ -30,12 +30,13 @@
 | T02 | 服务器部署构建/预览栈，跑通自动编译 | 运维 | `server/` | T01 | done：2026-12-13 部署完成，`healthcheck.sh` 9 项全绿（预览 `127.0.0.1:8081`，Tailscale 未装）；带正文构建待 M1 | lead |
 | T03 | 模板样张定稿：修标题压线，补 4 页样张 | 设计 | `template/` `content/_smoke.typ` | — | ready | — |
 | T04 | `tools/build.py` + `tools/qa.py` + `tools/ci_check.py` | 工具 | `tools/` | — | partial：build/ci_check 可用，qa 覆盖结构/引用登记/术语等 8 项；§7 的引用正确性、版式溢出、页数偏差未实现 | — |
-| T05 | 来源登记格式 `sources/registry.jsonl` + 抓取脚本 | Scout | `sources/` `tools/fetch_src.py` | — | ready | — |
-| T06 | 第 1 章大纲 + 断言表（G2 闸门，需人类批准） | 架构 | `blueprint/ch01.md` | T05 | blocked | — |
+| T05 | 来源登记格式 `sources/registry.jsonl` + 抓取脚本 | Scout | `sources/` `tools/fetch_src.py` | — | partial：registry 已登记 src-0002–0007（6 条，带快照与 sha256，ci_check 校验通过）；抓取脚本未写 | lead |
+| T06 | 第 1 章大纲 + 断言表（G2 闸门，需人类批准） | 架构 | `blueprint/` | T05 | partial：`syllabus.md`（M0 临时大纲，含 6 章草案）+ `claims.md`（C1.1–C1.13）已写；G2 待用户确认，未扩写其他章 | lead |
 | T07 | `tools/md2typ` 转换器（实验分支，不阻塞写作） | 工具 | `tools/md2typ.py` | — | ready | — |
 | T08 | 角色卡外置：把 `registry.typ` 的 6 个角色抽成可配置 | 设计 | `template/registry.typ` `template/characters/` | T03 | blocked | — |
 | T09 | 术语表首版（20 个词） | 内容 | `content/术语表.typ` | T06 | blocked | — |
 | T11 | 协作脊柱演练 | 演练 | 无（不改正式文件） | T01、T02 | partial：2026-12-13 完成单账号双分支演练（并行 PR、CI、审批门槛、合并、服务器构建到该提交）；真人双账号 review 待邀请接受后补 | lead（主代理） |
+| T12 | M0 第 1 章样张（从方向生产试点） | 内容 | `content/ch01.typ` `project.yaml` | T05、T06 | partial：4 页三节样张已产出，本地 build/QA 通过、PNG 看过；PR 合并与服务器带正文构建验证中 | lead |
 
 **T11 验收**：两名贡献者在不同机器上并行改互不重叠的文件 → 各自开 PR → CI 通过 → 互相 review → 当周整合者合并 → 服务器预览出现最新提交。演练可用临时分支和临时文件，结束后清理。
 
