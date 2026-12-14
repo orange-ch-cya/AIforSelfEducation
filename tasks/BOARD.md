@@ -4,6 +4,8 @@
 
 当前阶段：**M0 打通** —— ① 4 页真实章节 ② `md2typ` 实验转换器 ③ 服务器构建出预览（定义见 [FRAMEWORK.md](../FRAMEWORK.md) §10）。
 
+> **多人协作：已挂起（2026-12-14 用户指示）**。B/C 邀请保留未撤回；真人双账号 review、轮值交接、CODEOWNERS 生效等暂停推进，不阻塞单人开发。恢复时按 [docs/repo-setup.md](../docs/repo-setup.md) 继续并收紧 `enforce_admins`。挂起期间仍走「分支 → PR → CI → 合并」，合并由 owner 执行。
+
 ## 名册
 
 | 代号 | 名字 | GitHub | 备注 |
@@ -12,13 +14,15 @@
 | B | 小黑 | @MarkMilk | 贡献者 |
 | C | 橙子姐姐 | @orange-ch-cya | 贡献者、仓库 owner |
 
+> 名册保留作恢复用；挂起期间实际由 C（@orange-ch-cya）单人推进。
+
 ## 轮值整合者
 
 | 周次 | 整合者 | 责任 |
 |---|---|---|
 | 第 1 周（2026-12-13 起） | A=siriseesea | 裁决分歧、合并 PR、保证 `main` 可编译 |
 
-轮值方式：A→B→C 顺序轮换，每周一换人；实际值以本表为准，与 AGENTS.md §四 一致。
+轮值方式：A→B→C 顺序轮换，每周一换人；实际值以本表为准，与 AGENTS.md §四 一致。**多人协作挂起期间（2026-12-14 起）轮值暂停**，由 C（@orange-ch-cya，owner）负责合并与 `main` 可编译。
 
 ## 任务
 
@@ -26,7 +30,7 @@
 
 | ID | 任务 | 角色 | 写入范围 | 依赖 | 状态 | 负责人 |
 |---|---|---|---|---|---|---|
-| T01 | 建 GitHub 仓库 `orange-ch-cya/AIforSelfEducation`、邀请三人、开分支保护 | 运维 | 无（外部） | — | partial：仓库已建（2026-12-13）并转公开（为启用分支保护，ADR 0003）、16 标签已建、保护已启用（strict `build` + 1 review，admin 可绕过）、服务器只读 deploy key 已加；B/C 邀请待接受，真人双账号 review 未验证 | lead |
+| T01 | 建 GitHub 仓库 `orange-ch-cya/AIforSelfEducation`、邀请三人、开分支保护 | 运维 | 无（外部） | — | blocked（挂起）：仓库已建（2026-12-13）并转公开（为启用分支保护，ADR 0003）、16 标签已建、保护已启用（strict `build` + 1 review，admin 可绕过）、服务器只读 deploy key 已加；B/C 邀请待接受、真人双账号 review 未验证；2026-12-14 起多人协作挂起，邀请未撤回，恢复后再接受 | lead |
 | T02 | 服务器部署构建/预览栈，跑通自动编译 | 运维 | `server/` | T01 | done：2026-12-13 部署完成，`healthcheck.sh` 9 项全绿（预览 `127.0.0.1:8081`，Tailscale 未装）；带正文构建待 M1 | lead |
 | T03 | 模板样张定稿：修标题压线，补 4 页样张 | 设计 | `template/` `content/_smoke.typ` | — | ready | — |
 | T04 | `tools/build.py` + `tools/qa.py` + `tools/ci_check.py` | 工具 | `tools/` | — | partial：build/ci_check 可用，qa 覆盖结构/引用登记/术语等 8 项；§7 的引用正确性、版式溢出、页数偏差未实现 | — |
@@ -35,7 +39,7 @@
 | T07 | `tools/md2typ` 转换器（实验分支，不阻塞写作） | 工具 | `tools/md2typ.py` | — | ready | — |
 | T08 | 角色卡外置：把 `registry.typ` 的 6 个角色抽成可配置 | 设计 | `template/registry.typ` `template/characters/` | T03 | blocked | — |
 | T09 | 术语表首版（20 个词） | 内容 | `content/术语表.typ` | T06 | blocked | — |
-| T11 | 协作脊柱演练 | 演练 | 无（不改正式文件） | T01、T02 | partial：2026-12-13 完成单账号双分支演练（并行 PR、CI、审批门槛、合并、服务器构建到该提交）；2026-12-14 PR #6 合并后服务器自动构建第 1 章样张（4 页，预览 HTTP 200）；真人双账号 review 待邀请接受后补 | lead（主代理） |
+| T11 | 协作脊柱演练 | 演练 | 无（不改正式文件） | T01、T02 | blocked（挂起）：2026-12-13 完成单账号双分支演练（并行 PR、CI、审批门槛、合并、服务器构建到该提交）；2026-12-14 PR #6 合并后服务器自动构建第 1 章样张（4 页，预览 HTTP 200）；真人双账号 review 待邀请接受后补；2026-12-14 起多人协作挂起，恢复后补 | lead（主代理） |
 | T12 | M0 第 1 章样张（从方向生产试点） | 内容 | `content/ch01.typ` `project.yaml` | T05、T06 | done：PR #6 合并（`6984d10`）；本地 build 4 页 / QA 7 PASS+1 SKIP / PNG 逐页看过；合并后服务器自动构建 `ch01.pdf` 4 页、`status.json` 记录该提交、预览经 SSH 隧道 HTTP 200；G2 待用户确认，未扩写其他章 | lead |
 
 **T11 验收**：两名贡献者在不同机器上并行改互不重叠的文件 → 各自开 PR → CI 通过 → 互相 review → 当周整合者合并 → 服务器预览出现最新提交。演练可用临时分支和临时文件，结束后清理。

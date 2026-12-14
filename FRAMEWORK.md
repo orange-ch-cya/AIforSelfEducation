@@ -336,7 +336,7 @@ forbidden: [template/, blueprint/, content/ 下其他章, assets/fonts]
 **未验证**
 
 - 带正文时 CI 仍带 `--allow-empty` 开关：本次 PR/main 有正文所以确实真编译过，但开关本身还没删；M1 落第一篇后删掉再验。
-- 真人双账号协作：B/C（@siriseesea、@MarkMilk）邀请已发待接受；CODEOWNERS 目前只有 `@orange-ch-cya`，多人 review 未演练。
+- 真人双账号协作：B/C（@siriseesea、@MarkMilk）邀请已发待接受；CODEOWNERS 目前只有 `@orange-ch-cya`，多人 review 未演练（2026-12-14 起多人协作挂起，待恢复）。
 - Tailscale / 内网穿透：服务器未装 Tailscale，预览只绑回环，靠 SSH 隧道访问；虚拟内网访问未验证。
 - 长时间运行稳定性（builder 守护、宿主同步服务）与并发冲突场景还没经历过真实使用。
 - G2 正式放行：`blueprint/syllabus.md` 是 M0 临时大纲，用户尚未逐项确认；目前只写第 1 章样张，未扩写其他章。
