@@ -59,5 +59,40 @@
     "渲染 PNG 逐页人工看过：6 页排满，无溢出、无缺字，表格与脚注正常",
     "第 1 章仅在章导言增加一句交叉引用，其余未改",
     "待补：用户逐页审阅 + G1 抽查 3 条来源链接 + 人审签字"
-  ]
+  ],
+  "delivery": {
+    "issue": 12,
+    "pr": 13,
+    "branch": "m1.5/ch00-primer",
+    "commits": [
+      "56ae689",
+      "da356db",
+      "12118cb"
+    ],
+    "merge_commit": "c70be8a",
+    "ci": {
+      "pr_runs": [
+        49305201983,
+        49305509042
+      ],
+      "main_run": 49305828094,
+      "result": "success"
+    },
+    "server": {
+      "commit": "c70be8a64a13",
+      "built_at": "2026-12-14T22:12:36+08:00",
+      "pages": 13,
+      "ch00": {
+        "pages": 6,
+        "bytes": 407729
+      },
+      "ch01": {
+        "pages": 7,
+        "bytes": 452845
+      },
+      "preview": "http://127.0.0.1:8081/main/ch00.pdf (HTTP 200)",
+      "healthcheck": "all pass (2026-12-14 22:14)"
+    },
+    "source_url_check": "6/6 new sources HTTP 200 (2026-12-14 22:11)"
+  }
 }
