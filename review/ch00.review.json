@@ -1,9 +1,10 @@
 {
   "chapter": 0,
-  "title": "Agent 扫盲：大模型、提示词与工具",
+  "title": "先会问，再会干：从豆包到 WorkBuddy",
+  "round": "M1.5-R2（按用户 2026-12-15 反馈重写）",
   "verdict": "pass",
   "reviewer": "lead（作者自审 + 机器检查；非独立评审）",
-  "reviewed_at": "2026-12-14",
+  "reviewed_at": "2026-12-15",
   "human_review": {
     "status": "pending",
     "by": "用户（人审）",
@@ -16,83 +17,62 @@
       "engine": "typst 0.15.1",
       "warnings": 0,
       "artifact": "output/ch00.pdf",
-      "pages": 6
+      "pages": 8,
+      "bytes": 1095795
     },
     "uncited_claims": {
       "count": 0,
       "items": [],
-      "note": "blueprint/claims.md C0.1–C0.23 逐条映射；教学假设/归纳/示例/安排已标注层次"
+      "note": "blueprint/claims.md C0.1–C0.32 逐条映射；教学假设/归纳/示例/安排已标注层次"
     },
     "citation_spotcheck": {
-      "sampled": 13,
+      "sampled": 12,
       "wrong": 0,
       "errors": [],
-      "note": "第 0 章正文引用 13 个 id（src-0005/0006/0007/0008/0011/0014/0016/0017–0022）；逐条对照 sources/snapshots/ 与 sources/scout-ch0.md 核对；摘要外细节（如 GPT-3 少样本、幻觉综述定义）未采用，改用可核实来源"
+      "note": "第 0 章正文引用 12 个 id（src-0011/0014/0017/0018/0019/0021/0023–0028）；逐条对照 sources/snapshots/ 与 sources/scout-ch0r.md 核对；产品细节只写快照页面可核实内容，截图观察单独标注"
     },
     "glossary": {
       "ok": true,
       "missing": [],
       "skipped": true,
-      "note": "content/术语表.typ 未建立（M2 前补），qa 规则 6 SKIP；章末已附 7 词名词速查表"
+      "note": "content/术语表.typ 未建立（M2 前补），qa 规则 6 SKIP；本章不再放名词表，按需在正文解释"
     },
     "figure_missing": {
       "count": 0,
-      "note": "本章未引用图片资产"
+      "note": "3 张配图（assets/images/ch00/fig-0-1-doubao-two.jpg、fig-0-2-workbuddy-home.jpg、fig-0-3-workbuddy-task.jpg）均存在；来源与版权见 assets/images/ch00/README.md"
     },
     "page_estimate": {
-      "expected": 6,
-      "actual": 6,
-      "note": "syllabus 目标 5–6 页；实测 6 页，+0"
+      "expected": 8,
+      "actual": 8,
+      "note": "R2 计划 6–8 页；实测 8 页"
     },
     "pedagogy": {
       "ok": true,
       "notes": [
         "三节均以 section-intro-panel（情景 + 讨论问题 + 本节聚焦）开场",
         "3 个例题 + 1 个探究·实践 + 3 判断 2 选择，练习有参考答案",
-        "章末有小结、延伸阅读、本章自评；§3 末有名词速查表",
-        "零基础入口：不含需要编程或数学前置的内容；不重复第 1 章的循环内部与适用边界"
+        "章末有小结、延伸阅读、本章自评；不再设名词速查表",
+        "零基础入口：从手机豆包界面和四步动作切入；原理只在旁栏与脚注出现；不展开第 1 章的循环内部与适用边界"
       ]
     }
   },
   "notes": [
-    "机器检查（qa.py）：7 PASS / 0 FAIL / 1 SKIP；ci_check 通过（22 条来源/快照）；build 0 warning",
-    "渲染 PNG 逐页人工看过：6 页排满，无溢出、无缺字，表格与脚注正常",
-    "第 1 章仅在章导言增加一句交叉引用，其余未改",
+    "机器检查（qa.py）：7 PASS / 0 FAIL / 1 SKIP；ci_check 通过（28 条来源/快照）；build 0 warning（ch00 8 页 1,095,795 B；ch01 7 页 456,398 B）",
+    "渲染 PNG 逐页人工看过 8 页：无溢出、无缺字；表格 0-1/0-2 不跨页；图 0-1/0-2/0-3 完整；脚注 1–12 与正文引用对应",
+    "第 1 章仅章导言交叉引用措辞更新，其余未改（仍 7 页 456,398 B）",
+    "配图底图版权归字节跳动/腾讯，仅作教学说明与评论引用（assets/images/ch00/README.md）",
     "待补：用户逐页审阅 + G1 抽查 3 条来源链接 + 人审签字"
   ],
   "delivery": {
-    "issue": 12,
-    "pr": 13,
-    "branch": "m1.5/ch00-primer",
+    "issue": 15,
+    "pr": 16,
+    "branch": "m1.5/ch00-rewrite",
     "commits": [
-      "56ae689",
-      "da356db",
-      "12118cb"
+      "4028874"
     ],
-    "merge_commit": "c70be8a",
-    "ci": {
-      "pr_runs": [
-        49305201983,
-        49305509042
-      ],
-      "main_run": 49305828094,
-      "result": "success"
-    },
-    "server": {
-      "commit": "c70be8a64a13",
-      "built_at": "2026-12-14T22:12:36+08:00",
-      "pages": 13,
-      "ch00": {
-        "pages": 6,
-        "bytes": 407729
-      },
-      "ch01": {
-        "pages": 7,
-        "bytes": 452845
-      },
-      "preview": "http://127.0.0.1:8081/main/ch00.pdf (HTTP 200)",
-      "healthcheck": "all pass (2026-12-14 22:14)"
-    },
-    "source_url_check": "6/6 new sources HTTP 200 (2026-12-14 22:11)"
+    "merge_commit": "待合并后回填",
+    "ci": {},
+    "server": {},
+    "source_url_check": "待合并与服务器构建后回填（docs PR）"
   }
 }
