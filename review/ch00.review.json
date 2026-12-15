@@ -68,11 +68,33 @@
     "pr": 16,
     "branch": "m1.5/ch00-rewrite",
     "commits": [
-      "4028874"
+      "4028874",
+      "3da8eef"
     ],
-    "merge_commit": "待合并后回填",
-    "ci": {},
-    "server": {},
-    "source_url_check": "待合并与服务器构建后回填（docs PR）"
+    "merge_commit": "9a8ea4c",
+    "ci": {
+      "pr_runs": [
+        49547456032,
+        49547653798
+      ],
+      "main_run": 49547960526,
+      "result": "success"
+    },
+    "server": {
+      "commit": "9a8ea4c21db5",
+      "built_at": "2026-12-15T21:12:39+08:00",
+      "pages": 15,
+      "ch00": {
+        "pages": 8,
+        "bytes": 1092733
+      },
+      "ch01": {
+        "pages": 7,
+        "bytes": 453417
+      },
+      "preview": "http://127.0.0.1:8081/main/ch00.pdf (HTTP 200); /main/ch01.pdf (HTTP 200)",
+      "healthcheck": "all pass (2026-12-15 21:13)"
+    },
+    "source_url_check": "6/6 new sources fetched OK on 2026-12-15 (src-0023 via App Store page + iTunes Lookup API; src-0024–0027 WorkBuddy docs; src-0028 Tencent Cloud article)"
   }
 }
